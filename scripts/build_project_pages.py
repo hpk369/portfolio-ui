@@ -7,8 +7,8 @@ Reads site/data/projects.json (and the replay JSON it points to) and writes:
     With JavaScript, it forwards to the home page, which opens the project as a panel.
   - the project showcase and gallery items in site/index.html, between the
     "projects:list:*" and "projects:gallery:*" markers, so both work without JS.
-  - site/work/index.html, the Work page: one slide per project (pitch, stack
-    placeholder, demo link). Readable as a stacked list without JavaScript.
+  - site/work/index.html, the Work page: one slide per project (pitch, stack,
+    demo link). Readable as a stacked list without JavaScript.
 
 Run from the repo root:  python3 scripts/build_project_pages.py
 Standard library only. Safe to re-run; it rewrites only the files above.
@@ -125,6 +125,8 @@ def demo_html(project: dict) -> str:
         <iframe src="{src}" title="{escape(project['title'])} demo" loading="lazy"></iframe>
       </div>
       <p><a class="pill" href="{src}">Open the demo in a new tab ↗</a></p>"""
+    if mode == "external":
+        return external_html(project)
     existing = project["links"].get("existingDemo")
     existing_html = (
         f'<p><a class="pill" href="{escape(existing)}">See the current demo ↗</a></p>' if existing else ""
@@ -136,6 +138,52 @@ def demo_html(project: dict) -> str:
       </div>{existing_html}"""
 
 
+def external_html(project: dict) -> str:
+    """A demo that lives on its own site: what to try, then a button that opens it."""
+    href = escape(project["links"]["existingDemo"])
+    tries = "".join(
+        f'<li class="try__item"><code class="try__prompt">{escape(t["prompt"])}</code>'
+        f'<span class="try__expect">{escape(t["expect"])}</span></li>'
+        for t in project.get("tryThis", [])
+    )
+    tries_html = f'<p class="meta-label try__label">Try asking</p><ol class="try__list">{tries}</ol>' if tries else ""
+    note = project.get("tryNote")
+    note_html = f'<p class="try__note">{escape(note)}</p>' if note else ""
+    return f"""
+      <div class="try">
+        {tries_html}{note_html}
+        <p><a class="pill pill--ember" href="{href}" target="_blank" rel="noopener">Open the live demo ↗</a></p>
+      </div>"""
+
+
+def stack_html(project: dict) -> str:
+    stack = project.get("stack") or []
+    return " · ".join(escape(s) for s in stack)
+
+
+def facts_html(project: dict, demo_label: str) -> str:
+    rows = []
+    if project.get("proves"):
+        rows.append(f'<div><dt class="meta-label">Proves</dt><dd>{escape(project["proves"])}</dd></div>')
+    if project.get("stack"):
+        rows.append(f'<div><dt class="meta-label">Built with</dt><dd>{stack_html(project)}</dd></div>')
+    rows.append(f'<div><dt class="meta-label">Demo</dt><dd>{escape(demo_label)}</dd></div>')
+    return "\n      ".join(rows)
+
+
+def artifacts_html(project: dict) -> str:
+    items = project.get("artifacts") or []
+    if not items:
+        return ""
+    lis = "".join(f'<li><a href="{escape(a["href"])}">{escape(a["label"])} ↗</a></li>' for a in items)
+    return f"""
+    <section class="project-page__section" aria-labelledby="artifacts">
+      <h2 id="artifacts" class="project-page__h2">Customer artifacts</h2>
+      <ul class="artifacts">{lis}</ul>
+    </section>
+"""
+
+
 def links_html(project: dict) -> str:
     links = project["links"]
     items = [
@@ -143,12 +191,7 @@ def links_html(project: dict) -> str:
         ("Source", links.get("source")),
         ("90s video", links.get("video")),
     ]
-    out = []
-    for label, href in items:
-        if href:
-            out.append(f'<a class="pill" href="{escape(href)}">{label}</a>')
-        else:
-            out.append(f'<span class="pill is-disabled" aria-disabled="true">{label} <span class="is-placeholder">· to come</span></span>')
+    out = [f'<a class="pill" href="{escape(href)}">{label}</a>' for label, href in items if href]
     return "\n        ".join(out)
 
 
@@ -185,24 +228,14 @@ def page_html(project: dict, index: int, total: int) -> str:
     <h1 class="project-page__title">{title_html(project)}</h1>
     <p class="project-page__pitch">{text_or_placeholder(project.get('pitch'), 'pitch')}</p>
     <dl class="facts">
-      <div><dt class="meta-label">Proves</dt><dd>{text_or_placeholder(project.get('proves'), 'proves')}</dd></div>
-      <div><dt class="meta-label">Demo</dt><dd>{escape(demo_label)}</dd></div>
+      {facts_html(project, demo_label)}
     </dl>
 
     <section class="project-page__section" aria-labelledby="try-it">
       <h2 id="try-it" class="project-page__h2">Try it</h2>{demo_html(project)}
     </section>
 
-    <section class="project-page__section" aria-labelledby="artifacts">
-      <h2 id="artifacts" class="project-page__h2">Customer artifacts</h2>
-      <ul class="artifacts">
-        <li>Architecture diagram <span class="is-placeholder">· to come</span></li>
-        <li>Quickstart <span class="is-placeholder">· to come</span></li>
-        <li>Troubleshooting guide <span class="is-placeholder">· to come</span></li>
-        <li>Known limitations <span class="is-placeholder">· to come</span></li>
-      </ul>
-    </section>
-
+{artifacts_html(project)}
     <nav class="project-page__links" aria-label="Project links">
         {links_html(project)}
     </nav>
@@ -283,6 +316,12 @@ def gallery_html(projects: list[dict]) -> str:
     return "\n".join(items)
 
 
+def work_tags(project: dict) -> str:
+    """The one tag pill on a Work slide: the first three parts of the stack."""
+    stack = project.get("stack") or []
+    return " · ".join(escape(s) for s in stack[:3]) if stack else "Stack · to come"
+
+
 def work_slides_html(projects: list[dict]) -> str:
     slides = []
     for p in projects:
@@ -294,7 +333,7 @@ def work_slides_html(projects: list[dict]) -> str:
           </div>
           <div class="work-slide__info">
             <p class="work-slide__pitch">{text_or_placeholder(p.get("pitch"), "pitch")}</p>
-            <p class="work-slide__tags meta-label is-placeholder">Stack · to come</p>
+            <p class="work-slide__tags meta-label">{work_tags(p)}</p>
             <p class="work-slide__links">
               {demo_anchor(p, "work-slide__demo", base="../")}
               <a class="work-slide__more" href="../projects/{slug}/">Project page<span class="sr-only">: {escape(p["title"])}</span></a>

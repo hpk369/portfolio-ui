@@ -1263,6 +1263,62 @@ html.js[data-motion="full"] [data-reveal].is-in {
   color: var(--muted);
 }
 
+/* A demo that runs on its own site: example prompts, then a button out. */
+.try {
+  display: grid;
+  gap: var(--sp-4);
+  align-content: start;
+  padding: var(--sp-6);
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.try__label {
+  color: var(--muted);
+}
+
+.try__list {
+  display: grid;
+  gap: var(--sp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: try;
+}
+
+.try__item {
+  display: grid;
+  gap: var(--sp-1);
+  padding: var(--sp-3) var(--sp-4);
+  border-left: 2px solid var(--ember);
+  background: var(--surface-2);
+}
+
+.try__prompt {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--ink);
+  white-space: normal;
+}
+
+.try__expect {
+  font-size: var(--fs-ui);
+  color: var(--muted);
+}
+
+.try__note {
+  font-size: var(--fs-ui);
+  color: var(--ink-2);
+}
+
+.artifacts a {
+  color: var(--ink-2);
+}
+
+.artifacts a:hover {
+  color: var(--ink);
+}
+
 @media (max-width: 899px) {
   .panel {
     inset: 0;

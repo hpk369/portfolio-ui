@@ -8,7 +8,6 @@ import { SITE_ROOT, dataUrl, pad, projectUrl, reducedMotion, scroller } from './
 
 const PLACEHOLDER = {
   pitch: '[One-sentence pitch to come]',
-  proves: '[To come]',
 };
 
 const CLOSE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>';
@@ -41,15 +40,32 @@ function titleNode(project) {
 }
 
 function linkPill(label, href) {
-  if (href) {
-    const a = el('a', 'pill', label);
-    a.href = href;
-    return a;
+  const a = el('a', 'pill', label);
+  a.href = href;
+  return a;
+}
+
+// A demo that lives on its own site: what to try, then a button that opens it.
+function externalDemo(project) {
+  const box = el('div', 'try');
+  if (project.tryThis?.length) {
+    const list = el('ol', 'try__list');
+    for (const t of project.tryThis) {
+      const li = el('li', 'try__item');
+      li.append(el('code', 'try__prompt', t.prompt), el('span', 'try__expect', t.expect));
+      list.append(li);
+    }
+    box.append(el('p', 'meta-label try__label', 'Try asking'), list);
   }
-  const span = el('span', 'pill is-disabled');
-  span.setAttribute('aria-disabled', 'true');
-  span.append(label, ' ', el('span', 'is-placeholder', '· to come'));
-  return span;
+  if (project.tryNote) box.append(el('p', 'try__note', project.tryNote));
+  const open = el('a', 'pill pill--ember', 'Open the live demo ↗');
+  open.href = project.links.existingDemo;
+  open.target = '_blank';
+  open.rel = 'noopener';
+  const row = el('p');
+  row.append(open);
+  box.append(row);
+  return box;
 }
 
 export function initPanel({ projects }) {
@@ -81,6 +97,11 @@ export function initPanel({ projects }) {
       });
       const lines = project.whatHappened?.[scenarioId];
       if (lines) happened.append(el('span', 'meta-label', 'What just happened · '), lines.join(' '));
+      return;
+    }
+
+    if (project.demoMode === 'external') {
+      stage.append(externalDemo(project));
       return;
     }
 
@@ -120,20 +141,23 @@ export function initPanel({ projects }) {
     const info = el('div', 'panel__info');
     const title = titleNode(project);
     const facts = el('dl', 'facts');
-    for (const [label, node] of [
-      ['Proves', textOrPlaceholder('dd', '', project.proves, 'proves')],
-      ['Demo', el('dd', '', project.demoLabel ?? 'Coming soon')],
-    ]) {
+    const factRows = [];
+    if (project.proves) factRows.push(['Proves', el('dd', '', project.proves)]);
+    if (project.stack?.length) factRows.push(['Built with', el('dd', '', project.stack.join(' · '))]);
+    factRows.push(['Demo', el('dd', '', project.demoLabel ?? 'Coming soon')]);
+    for (const [label, node] of factRows) {
       const row = el('div');
       row.append(el('dt', 'meta-label', label), node);
       facts.append(row);
     }
     const links = el('div', 'panel__links');
-    links.append(
-      linkPill('How it works', project.links?.howItWorks),
-      linkPill('Source', project.links?.source),
-      linkPill('90s video', project.links?.video),
-    );
+    for (const [label, href] of [
+      ['How it works', project.links?.howItWorks],
+      ['Source', project.links?.source],
+      ['90s video', project.links?.video],
+    ]) {
+      if (href) links.append(linkPill(label, href));
+    }
     info.append(
       el('p', 'meta-label panel__meta', `${pad(index + 1)} / ${pad(projects.length)} · /projects/${project.slug}`),
       title,

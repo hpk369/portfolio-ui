@@ -157,3 +157,15 @@ Harsh shared screenshots of the reference's Info and Contact pages and asked for
 ## Phone motion (Oct 12, 2026)
 
 - **Harsh: the intro reveal and the Work drum should run on phones too.** Both were desktop-only; they now run at every width with full motion and stay off under reduced motion. Phone tuning: the reel thumbnail opens at 56% of the width behind the wrapped name; ScrollTrigger ignores address-bar resizes; the Work window has narrower side margins and the WebGL drum stacks slides when the window is narrower than 0.85 × its height. This overrides the phone rows in `ui-spec.md` §G and §I. The Gallery spiral briefly ran on phones too, then was removed from phones entirely at Harsh's request.
+
+## December refresh (Dec 5, 2026)
+
+Harsh's choices: launch the Mono design, list only projects with a working demo, and give every demo the same look and frame.
+
+- **Positioning:** "Support & customer engineer", open to roles in Canada or remote. About, Info and Contact are rewritten from the résumé (Boldr: Anthropic Claude enterprise support; Accenture: OpenAI platform support), with no new claims. Info's skills are the résumé's skills.
+- **Projects listed (4):** KPI Variance Explainer and Northlake Deal Pricing Agent (featured, live demos on inkandinfra.com), Banking Transaction Platform and CineMatch (supporting). Everything else is `ready: false`, including the ETL Triage Agent, which Harsh took off hpk-website on Nov 25. The entries stay in `projects.json` for later.
+- **New `demoMode: "external"`:** for demos that run on their own site. The panel and project page show 2–3 example prompts with the expected result, then "Open the live demo ↗". New fields: `stack` (shown as "Built with" and as the Work slide's tag), `tryThis`, `tryNote`, `artifacts` (links to the repo's architecture, evaluation, rebuild guide and limits). Empty fields are hidden instead of showing "to come" placeholders.
+- **Media:** posters and loops for the two Northlake projects are converted from the GIFs on hpk-website (Harsh's own recordings).
+- **Résumé** now lives at `site/docs/resume.pdf`, so the site doesn't depend on hpk-website.
+- **Shared demo frame, `kit/demo/` (kit-demo v1.0.0):** a self-contained stylesheet, fonts and a small script that every demo page copies into `hk-kit/`. Bar (hk. mark, project, stack, How it works, Source, All projects), honesty notice, panels, prompts, stage, footer. Dark first; light follows the system unless the page pins `data-theme="dark"`. `kit/gradio/hk_theme.py` is the same look as a Gradio theme for Hugging Face Spaces.
+- Applied on `ui/shared-frame` branches (not pushed): kpi-variance-explainer (page + Space theme), northlake-deal-pricing-agent, bank-platform (from `Kafka-and-Spark-upgrade`), CineMatch.

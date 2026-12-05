@@ -1,0 +1,390 @@
+/* hk-demo.css · kit-demo v1.0.0
+   The shared frame for every project demo page: the same tokens, bar, notice,
+   panels, prompts, stage and footer as the portfolio ("Mono" direction).
+   Self-contained: copy the whole kit/demo folder into a demo repo (docs/hk-kit/)
+   and link this file. Fonts load from ./fonts/, relative to this file.
+   Everything is scoped to body.hk-demo and prefixed hk- so a page's own styles
+   don't collide with it. Dark first; light follows prefers-color-scheme, unless
+   the body has data-theme="dark" (for dashboards built dark-only). */
+
+@font-face {
+  font-family: "Inter";
+  src: url("fonts/inter-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("fonts/jetbrains-mono-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+.hk-demo {
+  color-scheme: dark;
+  --hk-bg: #0A0A0A;
+  --hk-surface: #111111;
+  --hk-surface-2: #161616;
+  --hk-line: rgba(255, 255, 255, 0.1);
+  --hk-line-strong: rgba(255, 255, 255, 0.2);
+  --hk-ink: #F0F0F0;
+  --hk-ink-2: rgba(255, 255, 255, 0.8);
+  --hk-muted: rgba(255, 255, 255, 0.55);
+  --hk-accent: #FF1E00;
+  --hk-on-accent: #0A0A0A;
+  --hk-font: "Inter", "Helvetica Neue", Arial, sans-serif;
+  --hk-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --hk-gutter: 32px;
+  --hk-ease: cubic-bezier(0.87, 0, 0.13, 1);
+}
+
+@media (prefers-color-scheme: light) {
+  .hk-demo:not([data-theme="dark"]) {
+    color-scheme: light;
+    --hk-bg: #F0F0F0;
+    --hk-surface: #FFFFFF;
+    --hk-surface-2: #F7F7F7;
+    --hk-line: rgba(10, 10, 10, 0.1);
+    --hk-line-strong: rgba(10, 10, 10, 0.22);
+    --hk-ink: #0A0A0A;
+    --hk-ink-2: rgba(10, 10, 10, 0.8);
+    --hk-muted: rgba(10, 10, 10, 0.6);
+    --hk-accent: #D41900;
+    --hk-on-accent: #FFFFFF;
+  }
+}
+
+@media (max-width: 900px) {
+  .hk-demo { --hk-gutter: 16px; }
+}
+
+.hk-demo,
+.hk-demo *,
+.hk-demo *::before,
+.hk-demo *::after {
+  box-sizing: border-box;
+}
+
+body.hk-demo {
+  margin: 0;
+  min-height: 100svh;
+  background: var(--hk-bg);
+  color: var(--hk-ink);
+  font-family: var(--hk-font);
+  font-size: 15px;
+  line-height: 1.55;
+  letter-spacing: -0.005em;
+  -webkit-font-smoothing: antialiased;
+}
+
+.hk-demo a { color: inherit; }
+.hk-demo :focus-visible { outline: 2px solid var(--hk-accent); outline-offset: 2px; }
+.hk-demo [hidden] { display: none !important; }
+
+/* ---------- Bar: the same on every demo ---------- */
+
+.hk-bar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 12px var(--hk-gutter);
+  background: var(--hk-bg);
+  border-bottom: 1px solid var(--hk-line);
+}
+
+.hk-bar__mark {
+  flex: none;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.06em;
+  text-decoration: none;
+}
+
+.hk-bar__mark span { color: var(--hk-accent); }
+
+.hk-bar__title { min-width: 0; }
+
+.hk-bar__title h1 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.hk-bar__title p {
+  margin: 0;
+  font-size: 12px;
+  color: var(--hk-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hk-bar__nav {
+  margin-left: auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.hk-bar__nav a,
+.hk-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--hk-line-strong);
+  background: transparent;
+  color: var(--hk-ink);
+  font: 500 13px/1 var(--hk-font);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.3s ease, background-color 0.3s ease;
+}
+
+.hk-bar__nav a:hover,
+.hk-btn:hover { border-color: var(--hk-ink); }
+
+.hk-bar__nav .hk-bar__home,
+.hk-btn--accent {
+  background: var(--hk-accent);
+  border-color: var(--hk-accent);
+  color: var(--hk-on-accent);
+}
+
+.hk-bar__nav .hk-bar__home:hover,
+.hk-btn--accent:hover { border-color: var(--hk-accent); background: color-mix(in srgb, var(--hk-accent) 88%, var(--hk-ink)); }
+
+@media (max-width: 900px) {
+  .hk-bar { flex-wrap: wrap; position: static; }
+  .hk-bar__nav { margin-left: 0; justify-content: flex-start; width: 100%; }
+}
+
+/* ---------- Notice: the honesty line (fictional data, recorded runs) ---------- */
+
+.hk-notice {
+  margin: 0;
+  padding: 10px var(--hk-gutter);
+  border-bottom: 1px solid var(--hk-line);
+  background: var(--hk-surface);
+  color: var(--hk-ink-2);
+  font-size: 13px;
+}
+
+.hk-notice b { color: var(--hk-ink); font-weight: 600; }
+
+.hk-notice::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 10px;
+  background: var(--hk-accent);
+  vertical-align: 1px;
+}
+
+/* ---------- Layout: a side column of panels and a sticky stage ---------- */
+
+.hk-main {
+  display: grid;
+  grid-template-columns: minmax(320px, 440px) 1fr;
+  gap: 24px;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 24px var(--hk-gutter);
+}
+
+.hk-side { display: grid; gap: 16px; align-content: start; }
+
+@media (max-width: 900px) {
+  .hk-main { grid-template-columns: 1fr; }
+}
+
+/* ---------- Panels and text ---------- */
+
+.hk-panel {
+  padding: 20px;
+  border: 1px solid var(--hk-line);
+  background: var(--hk-surface);
+}
+
+.hk-h2 {
+  margin: 0 0 12px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--hk-muted);
+}
+
+.hk-panel p {
+  margin: 0 0 12px;
+  font-size: 14px;
+  color: var(--hk-ink-2);
+}
+
+.hk-panel p:last-child { margin-bottom: 0; }
+
+.hk-steps {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 14px;
+  color: var(--hk-ink-2);
+}
+
+.hk-steps li { margin-bottom: 8px; }
+.hk-steps li::marker { color: var(--hk-accent); font-weight: 600; }
+.hk-steps b { color: var(--hk-ink); font-weight: 600; }
+
+/* ---------- Example prompts ---------- */
+
+.hk-prompt {
+  margin-bottom: 10px;
+  padding: 12px 14px;
+  border-left: 2px solid var(--hk-accent);
+  background: var(--hk-surface-2);
+}
+
+.hk-prompt b {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--hk-muted);
+}
+
+.hk-prompt code {
+  display: block;
+  margin: 6px 0 10px;
+  font-family: var(--hk-mono);
+  font-size: 13px;
+  color: var(--hk-ink);
+  white-space: normal;
+}
+
+.hk-prompt__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.hk-tag {
+  padding: 3px 8px;
+  border: 1px solid var(--hk-line-strong);
+  font-size: 12px;
+  color: var(--hk-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.hk-copy { min-height: 30px; padding: 0 10px; font-size: 12px; }
+
+/* ---------- Tables (scorecards) ---------- */
+
+.hk-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.hk-table th,
+.hk-table td {
+  padding: 7px 6px;
+  border-bottom: 1px solid var(--hk-line);
+  text-align: left;
+}
+
+.hk-table th { color: var(--hk-muted); font-weight: 500; }
+.hk-table td.hk-num { font-variant-numeric: tabular-nums; font-weight: 600; }
+
+/* ---------- Stage: where the demo itself runs (iframe, terminal, chart) ---------- */
+
+.hk-stage {
+  position: sticky;
+  top: 86px;
+  display: flex;
+  flex-direction: column;
+  height: calc(100svh - 120px);
+  min-height: 560px;
+  border: 1px solid var(--hk-line);
+  background: var(--hk-surface);
+  overflow: hidden;
+}
+
+.hk-stage__bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--hk-line);
+  font-size: 12px;
+  color: var(--hk-muted);
+}
+
+.hk-stage__bar strong { color: var(--hk-ink); font-weight: 600; }
+.hk-live { display: inline-flex; align-items: center; gap: 6px; }
+.hk-stage__bar .hk-live { margin-left: auto; }
+
+.hk-live::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--hk-accent);
+}
+
+.hk-stage__frame { flex: 1; width: 100%; border: 0; background: #FFFFFF; }
+
+.hk-empty {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  text-align: center;
+  color: var(--hk-muted);
+  font-size: 14px;
+}
+
+@media (max-width: 900px) {
+  .hk-stage { position: static; height: 80svh; min-height: 480px; order: -1; }
+}
+
+/* ---------- Footer ---------- */
+
+.hk-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 20px var(--hk-gutter) 32px;
+  border-top: 1px solid var(--hk-line);
+  font-size: 12px;
+  color: var(--hk-muted);
+}
+
+.hk-foot a { color: var(--hk-ink-2); }
+.hk-foot a:hover { color: var(--hk-ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  .hk-demo * { transition: none !important; animation: none !important; }
+}
