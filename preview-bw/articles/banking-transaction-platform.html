@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the Banking Transaction Platform works · Harsh Keshruwala</title>
+<meta name="description" content="One set of fraud rules run three ways (a file, Kafka, and Spark Structured Streaming), plus a dashboard that falls back to an in-browser simulator when there&#x27;s no backend.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%230A0A0A%27/%3E%3Ctext x=%2716%27 y=%2722%27 font-family=%27Arial%27 font-weight=%27700%27 font-size=%2716%27 fill=%27%23F2F2F2%27 text-anchor=%27middle%27%3Ehk%3C/text%3E%3C/svg%3E">
+<link rel="preload" href="../assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="bg" data-bg aria-hidden="true"></div>
+<header class="wrap bar">
+  <nav class="bar__inner" aria-label="Main">
+    <a class="bar__mark" href="../index.html#top" aria-label="Harsh Keshruwala, home">hk.</a>
+    <div class="bar__links">
+      <a href="../index.html#work">Work</a>
+      <a href="../index.html#about">About</a>
+      <a href="../notes.html" aria-current="page">Field notes</a>
+      <a href="../index.html#contact">Contact</a>
+    </div>
+    <a class="btn btn--solid btn--small bar__cta" href="../docs/resume.pdf">Résumé</a>
+  </nav>
+</header>
+<main id="main" class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="../notes.html">← Field notes</a><span aria-hidden="true">/</span><a href="../projects/banking-transaction-platform.html">Banking Transaction Platform</a></nav>
+  <header class="article__head">
+    <p class="label">How it works · Draft · 2 min read</p>
+    <h1>How the Banking Transaction Platform works</h1>
+    <p class="article__lead">One set of fraud rules run three ways (a file, Kafka, and Spark Structured Streaming), plus a dashboard that falls back to an in-browser simulator when there&#x27;s no backend.</p>
+    <ul class="tags"><li>Kafka</li><li>PySpark</li><li>Structured Streaming</li><li>FastAPI</li><li>WebSocket</li></ul>
+    <p class="article__draft">Draft. Not published yet; the wording will change.</p>
+  </header>
+  <div class="article__art media" role="img" aria-label="Long-exposure light trails sweeping over a dark horizon, one orange trail breaking away"><video autoplay muted loop playsinline preload="metadata" poster="../assets/media/art/banking-transaction-platform.png" data-loop><source src="../assets/media/art/banking-transaction-platform.mp4" type="video/mp4"></video></div>
+  <div class="prose">
+<h2 id="the-problem">The problem</h2>
+<p>Most teams don't start on Spark. They start with a script that reads a file, move to a message broker when the script can't keep up, and reach for a distributed stream processor when one consumer isn't enough. Each step changes how the system fails and how you support it. This project runs the same fraud rules at all three stages so the trade-offs sit side by side.</p>
+<p>The data is synthetic: 200,000 PaySim-style transactions (about 11 MB compressed). No real accounts.</p>
+<h2 id="the-three-modes">The three modes</h2>
+<p><strong>File mode.</strong> A generator writes transactions to a JSON file and the fraud detector reads it in one batch. Easy to reason about, nothing to operate, and nothing happens until the batch runs.</p>
+<p><strong>Kafka mode.</strong> A producer streams transactions to the <code>banking-transactions</code> topic. A consumer applies the rules and publishes hits to <code>fraud-alerts</code>. Alerts now arrive as transactions do, and the questions become consumer lag, offsets and what happens when the consumer restarts.</p>
+<p><strong>Spark Structured Streaming.</strong> A PySpark job reads from Kafka, applies the same rules across a cluster, and writes to <code>fraud-alerts</code> and <code>processed-transactions</code>. Checkpointing lets it resume after a crash. The support questions are now about micro-batches, checkpoints and executors.</p>
+<h2 id="the-rules">The rules</h2>
+<div class="table"><table><thead><tr><th>Rule</th><th>What it flags</th></tr></thead><tbody><tr><td><code>HIGH_AMOUNT</code></td><td>Any transaction above $200,000</td></tr><tr><td><code>BALANCE_DRAIN</code></td><td>A transfer or cash-out over $10,000 that leaves the origin balance at $0</td></tr><tr><td><code>TRANSFER_SPIKE</code></td><td>A transfer above $150,000</td></tr><tr><td><code>DATASET_FRAUD</code></td><td>A transaction labelled as fraud in the source data</td></tr></tbody></table></div>
+<p>They are fixed thresholds, not a model. That's deliberate: when an alert fires, anyone can say which rule fired and why.</p>
+<h2 id="the-dashboard">The dashboard</h2>
+<p>A FastAPI server replays the dataset through the rules and pushes each batch to the browser over a WebSocket. The dashboard shows a live feed with fraud rows highlighted, an alerts panel with the rules that fired, and charts for transaction types and detections per rule.</p>
+<p>GitHub Pages can't run the server, so the page falls back to a JavaScript simulator that generates transactions and applies the same rules in the browser. The public demo is that simulation, and this site labels it as one.</p>
+<h2 id="where-it-breaks">Where it breaks</h2>
+<ul><li>The file-mode detector in <code>src/fraud_detector.py</code> still uses older thresholds (for example $5,000 for a high amount), so it doesn't match the other modes yet. That needs fixing before the "same rules everywhere" claim fully holds.</li><li>The README quotes throughput figures for each mode, but the repo has no benchmark that reproduces them, so I've left them out here until one exists.</li><li>The rules are static. Real fraud teams tune thresholds per segment and combine rules with models; this project shows the plumbing, not the detection science.</li></ul>
+<h2 id="what-a-customer-would-ask">What a customer would ask</h2>
+<p>How do I know the consumer is keeping up? What happens to alerts while Spark restarts? Can I replay a day of transactions after changing a rule? The plan for the next version of the demo is an incident drill that answers them: break something, watch the symptoms, follow the runbook, resolve it.</p>
+  </div>
+  <div class="article__links"><a class="btn btn--demo" href="https://hpk369.github.io/bank-platform/" target="_blank" rel="noopener">Open the demo <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M9 7h8v8"/></svg></a><a class="btn" href="../projects/banking-transaction-platform.html">Back to the project</a><a class="btn" href="https://github.com/hpk369/bank-platform/tree/Kafka-and-Spark-upgrade" target="_blank" rel="noopener"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg> Source on GitHub <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M9 7h8v8"/></svg></a></div>
+</main>
+<footer class="wrap foot">
+  <span>Harsh Keshruwala · Windsor, Ontario</span>
+  <span>Orb and dither background ported from React Bits · <a href="../THIRD_PARTY_NOTICES.md">notices</a></span>
+</footer>
+<script src="../assets/js/dither.js" defer></script>
+<script src="../assets/js/orb.js" defer></script>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

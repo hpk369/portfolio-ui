@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KPI Variance Explainer · Harsh Keshruwala</title>
+<meta name="description" content="An AI agent that tells a bank&#x27;s management why a KPI moved and where the opportunity is, and checks every number against governed data before it answers.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%230A0A0A%27/%3E%3Ctext x=%2716%27 y=%2722%27 font-family=%27Arial%27 font-weight=%27700%27 font-size=%2716%27 fill=%27%23F2F2F2%27 text-anchor=%27middle%27%3Ehk%3C/text%3E%3C/svg%3E">
+<link rel="preload" href="../assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="bg" data-bg aria-hidden="true"></div>
+<header class="wrap bar">
+  <nav class="bar__inner" aria-label="Main">
+    <a class="bar__mark" href="../index.html#top" aria-label="Harsh Keshruwala, home">hk.</a>
+    <div class="bar__links">
+      <a href="../index.html#work">Work</a>
+      <a href="../index.html#about">About</a>
+      <a href="../notes.html">Field notes</a>
+      <a href="../index.html#contact">Contact</a>
+    </div>
+    <a class="btn btn--solid btn--small bar__cta" href="../docs/resume.pdf">Résumé</a>
+  </nav>
+</header>
+<main id="main" class="wrap">
+  <a class="back" href="../index.html#work">← All projects</a>
+  <article class="project">
+    <div class="project__info">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span class="label">01 / 04</span><span class="status status--live">Live</span></div>
+      <h1>KPI Variance Explainer</h1>
+      <p>A LangGraph agent on Databricks. Every figure comes from one of six Unity Catalog SQL functions called with bound parameters, so the model never writes SQL, and definitions come from RAG over the bank&#x27;s glossary in Vector Search. A number check matches each figure in the draft to a tool result; a mismatch goes back for up to two retries, after which the commentary is withheld and only the tool tables are shown. Underneath: a bronze, silver and gold Delta pipeline with data-quality rules and a GL reconciliation control, a 15-question MLflow evaluation, and a Power BI model on the same gold tables.</p>
+      <div class="cta">
+        <div class="cta__row">
+          <a class="btn btn--demo" href="https://insights.inkandinfra.com" target="_blank" rel="noopener">Open the live demo <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+          <a class="btn" href="../articles/kpi-variance-explainer.html">How it works</a>
+        </div>
+        <span>Live on Databricks · recorded answers if the backend is asleep</span>
+      </div>
+      <dl class="facts"><dt>Proves</dt><dd>Shipping a governed AI agent a customer can trust</dd><dt>Built with</dt><dd>Databricks · LangGraph · Vector Search · MLflow · Unity Catalog · Power BI · Gradio</dd></dl>
+      <div><p class="label" style="margin:0 0 10px">Customer artifacts</p><ul class="artifacts"><li><a href="https://github.com/hpk369/kpi-variance-explainer#architecture">Architecture ↗</a></li><li><a href="https://github.com/hpk369/kpi-variance-explainer/blob/main/eval/results/scorecard.md">Evaluation scorecard ↗</a></li><li><a href="https://github.com/hpk369/kpi-variance-explainer/blob/main/BUILD.md">Rebuild guide ↗</a></li><li><a href="https://github.com/hpk369/kpi-variance-explainer#limits-and-controls">Limits and controls ↗</a></li></ul></div>
+      <div class="project__links"><a class="btn btn--small" href="https://github.com/hpk369/kpi-variance-explainer" target="_blank" rel="noopener"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg> Source on GitHub <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M9 7h8v8"/></svg></a></div>
+    </div>
+    <div class="project__try">
+      <figure class="clip"><img src="../assets/media/kpi-variance-explainer.gif" width="960" height="600" alt="A recorded run of the KPI Variance Explainer: the question, the governed tool calls, the number check and the answer." loading="lazy"><figcaption>Recorded run, sped up. The live demo runs the same flow.</figcaption></figure>
+      <div class="asks"><p class="label" style="margin:0 0 10px">Questions to try in the demo</p><ul><li><code>Why did Industrials revenue miss plan in Q3?</code><span>−$8.8M; two M&amp;A mandates slipped from August to November, 85% of the miss</span></li><li><code>Which clients are below the RAROC hurdle but have cross-sell whitespace?</code><span>18 lending-only Mid-Market clients at 6–9% RAROC against a 15% hurdle</span></li><li><code>Are there any reconciliation breaks?</code><span>A $1.2M Transaction Banking break, Severity 1, with the owner and escalation from the SOP</span></li></ul></div>
+      <p class="try-note">Open “Show your work” under an answer to see the tool calls, the SQL and the number check.</p>
+    </div>
+  </article>
+</main>
+<footer class="wrap foot">
+  <span>Harsh Keshruwala · Windsor, Ontario</span>
+  <span>Orb and dither background ported from React Bits · <a href="../THIRD_PARTY_NOTICES.md">notices</a></span>
+</footer>
+<script src="../assets/js/dither.js" defer></script>
+<script src="../assets/js/orb.js" defer></script>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

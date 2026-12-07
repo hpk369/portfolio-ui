@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CineMatch · Harsh Keshruwala</title>
+<meta name="description" content="A movie recommender built on Hadoop MapReduce that blends content-based and collaborative filtering into one hybrid score, using the MovieLens ratings.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%230A0A0A%27/%3E%3Ctext x=%2716%27 y=%2722%27 font-family=%27Arial%27 font-weight=%27700%27 font-size=%2716%27 fill=%27%23F2F2F2%27 text-anchor=%27middle%27%3Ehk%3C/text%3E%3C/svg%3E">
+<link rel="preload" href="../assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="bg" data-bg aria-hidden="true"></div>
+<header class="wrap bar">
+  <nav class="bar__inner" aria-label="Main">
+    <a class="bar__mark" href="../index.html#top" aria-label="Harsh Keshruwala, home">hk.</a>
+    <div class="bar__links">
+      <a href="../index.html#work">Work</a>
+      <a href="../index.html#about">About</a>
+      <a href="../notes.html">Field notes</a>
+      <a href="../index.html#contact">Contact</a>
+    </div>
+    <a class="btn btn--solid btn--small bar__cta" href="../docs/resume.pdf">Résumé</a>
+  </nav>
+</header>
+<main id="main" class="wrap">
+  <a class="back" href="../index.html#work">← All projects</a>
+  <article class="project">
+    <div class="project__info">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span class="label">04 / 04</span><span class="status status--static">Static</span></div>
+      <h1>CineMatch</h1>
+      <p>Four mrjob MapReduce jobs on Hadoop (HDFS and YARN): content-based filtering with TF-IDF-weighted genre similarity, collaborative filtering from user co-occurrence counts and a scoring pass, and a hybrid job that multiplies the two scores. It runs on the MovieLens dataset (100,004 ratings from 671 users across 9,125 movies); the demo page reads the precomputed job outputs.</p>
+      <div class="cta">
+        <div class="cta__row">
+          <a class="btn btn--demo" href="https://hpk369.github.io/CineMatch/" target="_blank" rel="noopener">Open the demo <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+          <a class="btn" href="../articles/cinematch.html">How it works</a>
+        </div>
+        <span>Static demo of precomputed results · no backend</span>
+      </div>
+      <dl class="facts"><dt>Built with</dt><dd>Hadoop MapReduce · Python (mrjob) · MovieLens 100K</dd></dl>
+      
+      <div class="project__links"><a class="btn btn--small" href="https://github.com/hpk369/CineMatch" target="_blank" rel="noopener"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg> Source on GitHub <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M9 7h8v8"/></svg></a></div>
+    </div>
+    <div class="project__try">
+      <figure class="clip clip--art"><div class="art media" role="img" aria-label="A lone figure on a dune at night, watching a giant glowing screen"><video autoplay muted loop playsinline preload="metadata" poster="../assets/media/art/cinematch.png" data-loop><source src="../assets/media/art/cinematch.mp4" type="video/mp4"></video></div><figcaption>Generated art for this project, not a screen recording.</figcaption></figure>
+      
+      
+    </div>
+  </article>
+</main>
+<footer class="wrap foot">
+  <span>Harsh Keshruwala · Windsor, Ontario</span>
+  <span>Orb and dither background ported from React Bits · <a href="../THIRD_PARTY_NOTICES.md">notices</a></span>
+</footer>
+<script src="../assets/js/dither.js" defer></script>
+<script src="../assets/js/orb.js" defer></script>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

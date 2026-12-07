@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the KPI Variance Explainer works · Harsh Keshruwala</title>
+<meta name="description" content="A LangGraph agent on Databricks that can only get numbers from six governed SQL functions, and a check that blocks any answer whose figures don&#x27;t match them.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%230A0A0A%27/%3E%3Ctext x=%2716%27 y=%2722%27 font-family=%27Arial%27 font-weight=%27700%27 font-size=%2716%27 fill=%27%23F2F2F2%27 text-anchor=%27middle%27%3Ehk%3C/text%3E%3C/svg%3E">
+<link rel="preload" href="../assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="bg" data-bg aria-hidden="true"></div>
+<header class="wrap bar">
+  <nav class="bar__inner" aria-label="Main">
+    <a class="bar__mark" href="../index.html#top" aria-label="Harsh Keshruwala, home">hk.</a>
+    <div class="bar__links">
+      <a href="../index.html#work">Work</a>
+      <a href="../index.html#about">About</a>
+      <a href="../notes.html" aria-current="page">Field notes</a>
+      <a href="../index.html#contact">Contact</a>
+    </div>
+    <a class="btn btn--solid btn--small bar__cta" href="../docs/resume.pdf">Résumé</a>
+  </nav>
+</header>
+<main id="main" class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="../notes.html">← Field notes</a><span aria-hidden="true">/</span><a href="../projects/kpi-variance-explainer.html">KPI Variance Explainer</a></nav>
+  <header class="article__head">
+    <p class="label">How it works · Draft · 3 min read</p>
+    <h1>How the KPI Variance Explainer works</h1>
+    <p class="article__lead">A LangGraph agent on Databricks that can only get numbers from six governed SQL functions, and a check that blocks any answer whose figures don&#x27;t match them.</p>
+    <ul class="tags"><li>Databricks</li><li>LangGraph</li><li>Unity Catalog</li><li>RAG</li><li>MLflow</li></ul>
+    <p class="article__draft">Draft. Not published yet; the wording will change.</p>
+  </header>
+  <div class="article__art media" role="img" aria-label="Stone bars standing like a bar chart in the desert at golden hour, with a person standing nearby for scale."><video autoplay muted loop playsinline preload="metadata" poster="../assets/media/art/kpi-variance-explainer.png" data-loop><source src="../assets/media/art/kpi-variance-explainer.mp4" type="video/mp4"></video></div>
+  <div class="prose">
+<h2 id="the-problem">The problem</h2>
+<p>A bank's management asks the same question every month: why did this KPI move, and what should we do about it? An analyst answers it by pulling numbers from three systems and writing commentary by hand. An LLM can write the commentary in seconds, but a confident sentence with one wrong figure in it is worse than no answer at all. So the design question was never "can the model explain a variance?" It was "how do I make it impossible for a wrong number to reach the reader?"</p>
+<p>The bank is Northlake Bank, which is fictional. Every client, deal and figure in the project is synthetic.</p>
+<h2 id="what-happens-when-you-ask-a-question">What happens when you ask a question</h2>
+<ol><li>The question goes to a LangGraph agent running in a Hugging Face Space.</li><li>The agent picks from six Unity Catalog SQL functions, such as <code>get_kpi</code>, <code>variance_drivers</code> and <code>pipeline_conversion</code>. It passes arguments, never SQL. Arguments are validated and bound as parameters.</li><li>For definitions ("what counts as revenue?"), it retrieves from the bank's glossary in Databricks Vector Search. The SQL functions, the Power BI measures and the agent all follow that one glossary.</li><li>A writer drafts the answer from the tool results.</li><li>The number check compares every figure in the draft against the tool results.</li><li>If a figure doesn't match, the draft goes back with the mismatch. After two failed retries the commentary is withheld and the reader sees only the tool tables.</li></ol>
+<p><strong>Show your work</strong> under each answer opens the tool calls, the SQL that ran, the definitions used and the result of the number check.</p>
+<h2 id="why-the-model-never-writes-sql">Why the model never writes SQL</h2>
+<p>Text-to-SQL demos well and supports badly. When a customer reports a wrong number, you want to trace it to one function and one set of arguments, not to a query the model invented that morning. Governed functions give you that trace, and Unity Catalog permissions apply to them like any other object.</p>
+<h2 id="underneath-the-agent">Underneath the agent</h2>
+<p>A daily serverless Databricks job moves synthetic data from bronze to silver to gold Delta tables. Silver applies data-quality rules and quarantines bad rows. Gold is a star schema with a GL reconciliation control; when a break appears, the agent cites the SOP for who owns it and how to escalate.</p>
+<h2 id="how-i-know-it-works">How I know it works</h2>
+<p>Fifteen questions with expected figures written by the data generator, independent of the SQL and the agent, scored in MLflow. Run of Nov 25, 2026:</p>
+<div class="table"><table><thead><tr><th>Metric</th><th>Target</th><th>Result</th></tr></thead><tbody><tr><td>Number accuracy</td><td>100%</td><td>100%</td></tr><tr><td>Tool selection</td><td>≥ 95%</td><td>100%</td></tr><tr><td>Groundedness (LLM judge)</td><td>≥ 90%</td><td>86%</td></tr><tr><td>Retrieval relevance (LLM judge)</td><td>≥ 85%</td><td>100%</td></tr><tr><td>Guardrails</td><td>2/2</td><td>2/2</td></tr></tbody></table></div>
+<p>Both groundedness misses had the right numbers in the wrong sentence. The number check can't catch that kind of error; the judge did. The full scorecard is in the repo.</p>
+<h2 id="where-it-breaks">Where it breaks</h2>
+<ul><li>The number check blocks wrong figures. It doesn't stop the model from framing a cause too strongly, so commentary is a draft for a person to review.</li><li>The public demo allows 5 questions per visit, 300 characters per question, and a cap per hour across visitors. If Databricks is unavailable, the Space shows recorded answers to the four suggested questions.</li><li>It uses a personal access token kept in Space secrets. A real rollout would use a service principal.</li></ul>
+<h2 id="handing-it-to-a-bank">Handing it to a bank</h2>
+<p>Governed tools in Unity Catalog, one glossary shared by the agent, SQL and DAX, data-quality and reconciliation controls in the pipeline, and an evaluation set that can be re-run on every change. It is a prototype meant to hand to a technology team, not a production system.</p>
+  </div>
+  <div class="article__links"><a class="btn btn--demo" href="https://insights.inkandinfra.com" target="_blank" rel="noopener">Open the demo <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M9 7h8v8"/></svg></a><a class="btn" href="../projects/kpi-variance-explainer.html">Back to the project</a><a class="btn" href="https://github.com/hpk369/kpi-variance-explainer" target="_blank" rel="noopener"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg> Source on GitHub <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M9 7h8v8"/></svg></a></div>
+</main>
+<footer class="wrap foot">
+  <span>Harsh Keshruwala · Windsor, Ontario</span>
+  <span>Orb and dither background ported from React Bits · <a href="../THIRD_PARTY_NOTICES.md">notices</a></span>
+</footer>
+<script src="../assets/js/dither.js" defer></script>
+<script src="../assets/js/orb.js" defer></script>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

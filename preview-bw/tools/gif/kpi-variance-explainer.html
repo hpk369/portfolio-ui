@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KPI Variance Explainer · recorded run</title>
+<!-- A storyboard of one real recorded run (space/cache.json in hpk369/kpi-variance-explainer,
+     recorded 2026-11-25). tools/make_gif.py steps window.setT(seconds) and captures frames. -->
+<link rel="stylesheet" href="../../assets/css/site.css">
+<style>
+  html, body { margin: 0; width: 960px; height: 600px; overflow: hidden; background: #0A0A0A; }
+  .stage { position: relative; width: 960px; height: 600px; box-sizing: border-box; padding: 24px 28px; display: flex; flex-direction: column; gap: 14px; font-family: var(--font); color: var(--ink); }
+  .top { display: flex; justify-content: space-between; align-items: center; }
+  .top .label { margin: 0; }
+  .ask { display: flex; align-items: center; gap: 12px; padding: 12px 18px; border-radius: 16px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.16); font-size: 18px; min-height: 52px; box-sizing: border-box; }
+  .ask .caret { width: 2px; height: 22px; background: var(--ink); }
+  .cols { flex: 1; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 16px; min-height: 0; }
+  .panel { min-width: 0; border-radius: 18px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.12); padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+  .panel h4 { margin: 0; font: 500 11px/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+  .call { opacity: 0; transform: translateY(6px); transition: none; padding: 8px 12px; border-radius: 12px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); }
+  .call.on { opacity: 1; transform: none; }
+  .call .name { display: flex; justify-content: space-between; font: 500 13px/1.3 var(--mono); }
+  .call .name span:last-child { color: var(--muted); font-weight: 400; }
+  .call code { display: block; margin-top: 6px; font: 400 11px/1.4 var(--mono); color: rgba(255,255,255,0.55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .check { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 12px; border: 1px solid rgba(61,220,132,0.35); background: rgba(61,220,132,0.08); color: var(--live-ink); font: 500 13px/1.3 var(--mono); opacity: 0; }
+  .check.on { opacity: 1; }
+  .answer { opacity: 0; display: flex; flex-direction: column; gap: 10px; }
+  .answer.on { opacity: 1; }
+  .answer .head { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; }
+  .row { display: grid; grid-template-columns: 104px minmax(0, 1fr) 104px; align-items: center; gap: 10px; font-size: 13px; }
+  .row .bar { height: 10px; border-radius: 3px; background: rgba(255,255,255,0.08); overflow: hidden; }
+  .row .bar i { display: block; height: 100%; background: var(--ink); width: 0; }
+  .row .v { text-align: right; font: 500 12px/1 var(--mono); color: var(--ink-2); }
+  .answer p { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--ink-2); }
+  .defs { font: 400 11px/1.5 var(--mono); color: var(--muted); }
+  .foot { display: flex; justify-content: space-between; font: 400 11px/1 var(--mono); color: rgba(255,255,255,0.45); }
+  .thinking { font: 400 12px/1 var(--mono); color: var(--muted); opacity: 0; }
+  .thinking.on { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="top">
+    <p class="label">KPI Variance Explainer</p>
+    <span class="status status--static">Recorded run · 2026-11-25</span>
+  </div>
+  <div class="ask"><span id="q"></span><span class="caret" id="caret"></span></div>
+  <div class="cols">
+    <div class="panel">
+      <h4>Governed tools · Unity Catalog</h4>
+      <div class="call" id="c1"><div class="name"><span>get_kpi</span><span>1 row · 1.37s</span></div><code>SELECT * FROM cib_demo.gold.get_kpi('revenue', '2026-Q3', 'Industrials')</code></div>
+      <div class="call" id="c2"><div class="name"><span>variance_drivers · product</span><span>4 rows · 0.89s</span></div><code>SELECT * FROM cib_demo.gold.variance_drivers('revenue', '2026-Q3', 'plan', 'product', …)</code></div>
+      <div class="call" id="c3"><div class="name"><span>variance_drivers · client</span><span>5 rows · 0.84s</span></div><code>SELECT * FROM cib_demo.gold.variance_drivers('revenue', '2026-Q3', 'plan', 'client', …)</code></div>
+      <div class="call" id="c4"><div class="name"><span>pipeline_conversion · slipped</span><span>2 rows · 0.80s</span></div><code>SELECT * FROM cib_demo.gold.pipeline_conversion('2026-Q3', 'Industrials', 'slipped')</code></div>
+      <div class="check" id="chk">✓ Number check · 15 figures matched to tool results · 0 retries</div>
+    </div>
+    <div class="panel">
+      <h4>Answer</h4>
+      <div class="thinking" id="think">Calling tools…</div>
+      <div class="answer" id="ans">
+        <p class="head">Industrials Q3 revenue missed plan by $8.8&nbsp;M, driven almost entirely by an M&amp;A Advisory shortfall.</p>
+        <div class="row"><span>M&amp;A Advisory</span><span class="bar"><i id="b1"></i></span><span class="v">−$7.5M · 85%</span></div>
+        <div class="row"><span>Lending</span><span class="bar"><i id="b2"></i></span><span class="v">−$1.3M · 15%</span></div>
+        <p>Two slipped M&amp;A deals—Meadowlark Fabrication ($4.5&nbsp;M) and Thornbury Components ($3.0&nbsp;M)—closed after the quarter, turning expected fees into timing variance.</p>
+        <p class="defs">Definitions: Revenue vs Plan · Variance driver · Slipped deal</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Models: qwen35-122b-a10b · gpt-oss-120b · 25.9s end to end</span><span>Northlake Bank is fictional · synthetic data</span></div>
+</div>
+<script>
+  var Q = 'Why did Industrials revenue miss plan in Q3?';
+  var $ = function (id) { return document.getElementById(id); };
+  var ease = function (x) { x = Math.max(0, Math.min(1, x)); return 1 - Math.pow(1 - x, 3); };
+  // Timeline in seconds (the real run took 25.9s; this is compressed to 12s).
+  window.setT = function (t) {
+    var typed = Math.floor(Math.max(0, Math.min(1, (t - 0.3) / 1.6)) * Q.length);
+    $('q').textContent = Q.slice(0, typed);
+    $('caret').style.opacity = t < 2.2 ? (Math.floor(t * 2) % 2 ? 0.2 : 1) : 0;
+    ['c1', 'c2', 'c3', 'c4'].forEach(function (id, i) {
+      var k = ease((t - (2.4 + i * 1.0)) / 0.35);
+      $(id).style.opacity = k;
+      $(id).style.transform = 'translateY(' + (6 * (1 - k)) + 'px)';
+    });
+    $('think').style.opacity = t > 2.4 && t < 6.9 ? (0.5 + 0.5 * Math.sin(t * 6)) : 0;
+    $('chk').style.opacity = ease((t - 6.6) / 0.35);
+    var a = ease((t - 7.2) / 0.4);
+    $('ans').style.opacity = a;
+    $('b1').style.width = (85.2 * ease((t - 7.6) / 0.8)) + '%';
+    $('b2').style.width = (14.5 * ease((t - 7.9) / 0.8)) + '%';
+  };
+  window.DURATION = 12;
+  window.setT(0);
+</script>
+</body>
+</html>

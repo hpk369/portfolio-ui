@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the Northlake Deal Pricing Agent works · Harsh Keshruwala</title>
+<meta name="description" content="A Copilot Studio agent where the language model handles the conversation and a Power Automate flow does the maths, with a human approver for anything below the hurdle.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%230A0A0A%27/%3E%3Ctext x=%2716%27 y=%2722%27 font-family=%27Arial%27 font-weight=%27700%27 font-size=%2716%27 fill=%27%23F2F2F2%27 text-anchor=%27middle%27%3Ehk%3C/text%3E%3C/svg%3E">
+<link rel="preload" href="../assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="bg" data-bg aria-hidden="true"></div>
+<header class="wrap bar">
+  <nav class="bar__inner" aria-label="Main">
+    <a class="bar__mark" href="../index.html#top" aria-label="Harsh Keshruwala, home">hk.</a>
+    <div class="bar__links">
+      <a href="../index.html#work">Work</a>
+      <a href="../index.html#about">About</a>
+      <a href="../notes.html" aria-current="page">Field notes</a>
+      <a href="../index.html#contact">Contact</a>
+    </div>
+    <a class="btn btn--solid btn--small bar__cta" href="../docs/resume.pdf">Résumé</a>
+  </nav>
+</header>
+<main id="main" class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="../notes.html">← Field notes</a><span aria-hidden="true">/</span><a href="../projects/northlake-deal-pricing-agent.html">Northlake Deal Pricing Agent</a></nav>
+  <header class="article__head">
+    <p class="label">How it works · Draft · 2 min read</p>
+    <h1>How the Northlake Deal Pricing Agent works</h1>
+    <p class="article__lead">A Copilot Studio agent where the language model handles the conversation and a Power Automate flow does the maths, with a human approver for anything below the hurdle.</p>
+    <ul class="tags"><li>Copilot Studio</li><li>Power Automate</li><li>Dataverse</li><li>Python</li><li>pytest</li></ul>
+    <p class="article__draft">Draft. Not published yet; the wording will change.</p>
+  </header>
+  <div class="article__art media" role="img" aria-label="A wall with a round gate cut through it in a calm sea at golden hour, with a person standing nearby for scale."><video autoplay muted loop playsinline preload="metadata" poster="../assets/media/art/northlake-deal-pricing-agent.png" data-loop><source src="../assets/media/art/northlake-deal-pricing-agent.mp4" type="video/mp4"></video></div>
+  <div class="prose">
+<h2 id="the-problem">The problem</h2>
+<p>A relationship manager wants to know if a loan is priced well enough to approve. The answer depends on RAROC (risk-adjusted return on capital), the bank's pricing floors and its approval matrix. Those are exactly the things a language model should not be trusted to calculate or to waive. The agent's job is to collect the deal terms in plain English, hand them to something deterministic, explain the result with the policy clause behind it, and route anything outside policy to a person.</p>
+<p>Northlake Bank is fictional. The 50 clients, the figures and the three policy documents are synthetic.</p>
+<h2 id="what-happens-on-a-pricing-request">What happens on a pricing request</h2>
+<p>Take <code>Offer C-0142 a $50M 3-year revolver at SOFR + 125 bp with a 25 bp upfront fee</code>.</p>
+<ol><li>Copilot Studio's generative orchestration reads the request and pulls out the client, facility type, amount, tenor, spread and fee.</li><li>It calls the <code>Price Deal</code> agent flow in Power Automate. The flow looks up the client's rating, expected-loss rate and capital rate, and calculates deal RAROC and relationship RAROC.</li><li>The flow compares the result with the 15% hurdle and the approval matrix. This deal comes back at 16.00% and is approved.</li><li>A request below the hurdle, or any policy exception, goes to a human approver through Power Automate Approvals. <code>Price a $75M 5-year term loan for C-0117 at SOFR + 140 bp, 20 bp upfront</code> comes back at 14.28% and waits for the segment head.</li><li>Every request, including rejected input, is written to a Dataverse table with both RAROC figures, the policy clause and the final decision.</li></ol>
+<p>The agent can't approve anything. It can only report what the flow and the approver decided.</p>
+<h2 id="policy-questions">Policy questions</h2>
+<p><code>What&#x27;s the minimum spread for a rating-6 client on a 3-year revolver?</code> is answered from retrieval over the Loan Pricing Policy, the RAROC Methodology and the Approval Matrix. The answer is SOFR + 110 bp, with the clause it comes from: LPP 3.2. Every policy answer cites its clause.</p>
+<h2 id="keeping-the-maths-honest">Keeping the maths honest</h2>
+<p>Power Automate flows are hard to unit test, so there is a Python mirror of the pricing flow, <code>raroc_reference.py</code>, with a pytest suite that runs in CI. Every constant (hurdle, floors, rating bands) lives in one <code>constants.yaml</code>, so the policy documents, the reference model and the flow read the same values. Rounding follows the flow exactly: half-up to four decimal places. When the flow and the reference model disagree, the test suite is where it shows up first.</p>
+<h2 id="where-it-breaks">Where it breaks</h2>
+<ul><li>The orchestration can misread a badly written request. Rejected input is written to the audit table too, so those cases can be found and reviewed.</li><li>The reference model mirrors the flow; it doesn't prove the flow is right. Both have to be updated together when the policy changes.</li><li>A fuller README with screenshots, a video and the test scorecard is still to come.</li></ul>
+<h2 id="handing-it-to-a-bank">Handing it to a bank</h2>
+<p>The pieces a bank's Power Platform team would review first are the flow, the Dataverse audit table, the approval routing and the constants file. Nothing in the agent itself holds a number that matters.</p>
+  </div>
+  <div class="article__links"><a class="btn btn--demo" href="https://deals.inkandinfra.com" target="_blank" rel="noopener">Open the demo <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M9 7h8v8"/></svg></a><a class="btn" href="../projects/northlake-deal-pricing-agent.html">Back to the project</a><a class="btn" href="https://github.com/hpk369/northlake-deal-pricing-agent" target="_blank" rel="noopener"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg> Source on GitHub <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M9 7h8v8"/></svg></a></div>
+</main>
+<footer class="wrap foot">
+  <span>Harsh Keshruwala · Windsor, Ontario</span>
+  <span>Orb and dither background ported from React Bits · <a href="../THIRD_PARTY_NOTICES.md">notices</a></span>
+</footer>
+<script src="../assets/js/dither.js" defer></script>
+<script src="../assets/js/orb.js" defer></script>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

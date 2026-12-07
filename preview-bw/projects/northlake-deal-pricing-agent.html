@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Northlake Deal Pricing Agent · Harsh Keshruwala</title>
+<meta name="description" content="A loan-pricing agent that quotes corporate deals, cites the policy clause behind each answer, and sends anything below the bank&#x27;s hurdle to a human for approval.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%230A0A0A%27/%3E%3Ctext x=%2716%27 y=%2722%27 font-family=%27Arial%27 font-weight=%27700%27 font-size=%2716%27 fill=%27%23F2F2F2%27 text-anchor=%27middle%27%3Ehk%3C/text%3E%3C/svg%3E">
+<link rel="preload" href="../assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="bg" data-bg aria-hidden="true"></div>
+<header class="wrap bar">
+  <nav class="bar__inner" aria-label="Main">
+    <a class="bar__mark" href="../index.html#top" aria-label="Harsh Keshruwala, home">hk.</a>
+    <div class="bar__links">
+      <a href="../index.html#work">Work</a>
+      <a href="../index.html#about">About</a>
+      <a href="../notes.html">Field notes</a>
+      <a href="../index.html#contact">Contact</a>
+    </div>
+    <a class="btn btn--solid btn--small bar__cta" href="../docs/resume.pdf">Résumé</a>
+  </nav>
+</header>
+<main id="main" class="wrap">
+  <a class="back" href="../index.html#work">← All projects</a>
+  <article class="project">
+    <div class="project__info">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span class="label">02 / 04</span><span class="status status--live">Live</span></div>
+      <h1>Northlake Deal Pricing Agent</h1>
+      <p>A Copilot Studio agent with generative orchestration. Deal and relationship RAROC, pricing floors and the approval matrix are calculated in a Power Automate agent flow, never by the language model, and a Python reference model mirrors that flow under pytest in CI. Policy questions use retrieval over three policy documents and cite the clause. Deals below the 15% hurdle are routed through Power Automate Approvals, and every request, rejected input included, is written to a Dataverse audit table.</p>
+      <div class="cta">
+        <div class="cta__row">
+          <a class="btn btn--demo" href="https://deals.inkandinfra.com" target="_blank" rel="noopener">Open the live demo <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+          <a class="btn" href="../articles/northlake-deal-pricing-agent.html">How it works</a>
+        </div>
+        <span>Live in Copilot Studio · no sign-in</span>
+      </div>
+      <dl class="facts"><dt>Proves</dt><dd>Fitting an AI agent into a customer&#x27;s workflow and approval rules</dd><dt>Built with</dt><dd>Copilot Studio · Power Automate · Dataverse · Python · pytest · GitHub Actions</dd></dl>
+      <div><p class="label" style="margin:0 0 10px">Customer artifacts</p><ul class="artifacts"><li><a href="https://github.com/hpk369/northlake-deal-pricing-agent/blob/main/BUILD.md">Rebuild guide ↗</a></li><li><a href="https://github.com/hpk369/northlake-deal-pricing-agent/tree/main/knowledge">Policy documents ↗</a></li><li><a href="https://github.com/hpk369/northlake-deal-pricing-agent/tree/main/tests">Reference model and tests ↗</a></li></ul></div>
+      <div class="project__links"><a class="btn btn--small" href="https://github.com/hpk369/northlake-deal-pricing-agent" target="_blank" rel="noopener"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg> Source on GitHub <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M9 7h8v8"/></svg></a></div>
+    </div>
+    <div class="project__try">
+      <figure class="clip clip--art"><div class="art media" role="img" aria-label="A wall with a round gate cut through it in a calm sea at golden hour, with a person standing nearby for scale."><video autoplay muted loop playsinline preload="metadata" poster="../assets/media/art/northlake-deal-pricing-agent.png" data-loop><source src="../assets/media/art/northlake-deal-pricing-agent.mp4" type="video/mp4"></video></div><figcaption>Generated art for this project, not a screen recording.</figcaption></figure>
+      <div class="asks"><p class="label" style="margin:0 0 10px">Questions to try in the demo</p><ul><li><code>Offer C-0142 a $50M 3-year revolver at SOFR + 125 bp with a 25 bp upfront fee</code><span>Approved, 16.00% deal RAROC</span></li><li><code>Price a $75M 5-year term loan for C-0117 at SOFR + 140 bp, 20 bp upfront</code><span>Pending: routed to the segment head at 14.28%</span></li><li><code>What&#x27;s the minimum spread for a rating-6 client on a 3-year revolver?</code><span>SOFR + 110 bp, citing the pricing policy clause</span></li></ul></div>
+      <p class="try-note">RAROC is calculated by a Power Automate flow, never by the language model.</p>
+    </div>
+  </article>
+</main>
+<footer class="wrap foot">
+  <span>Harsh Keshruwala · Windsor, Ontario</span>
+  <span>Orb and dither background ported from React Bits · <a href="../THIRD_PARTY_NOTICES.md">notices</a></span>
+</footer>
+<script src="../assets/js/dither.js" defer></script>
+<script src="../assets/js/orb.js" defer></script>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

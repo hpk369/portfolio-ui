@@ -1,0 +1,282 @@
+[
+  {
+    "slug": "kpi-variance-explainer",
+    "title": "KPI Variance Explainer",
+    "titleItalicWord": "Explainer",
+    "tier": "featured",
+    "ready": true,
+    "placeholder": false,
+    "pitch": "An AI agent that tells a bank's management why a KPI moved and where the opportunity is, and checks every number against governed data before it answers.",
+    "proves": "Shipping a governed AI agent a customer can trust",
+    "stack": [
+      "Databricks",
+      "LangGraph",
+      "Vector Search",
+      "MLflow",
+      "Unity Catalog",
+      "Power BI",
+      "Gradio"
+    ],
+    "demoMode": "external",
+    "demoLabel": "Live on Databricks · recorded answers if the backend is asleep",
+    "tryThis": [
+      {
+        "prompt": "Why did Industrials revenue miss plan in Q3?",
+        "expect": "−$8.8M; two M&A mandates slipped from August to November, 85% of the miss"
+      },
+      {
+        "prompt": "Which clients are below the RAROC hurdle but have cross-sell whitespace?",
+        "expect": "18 lending-only Mid-Market clients at 6–9% RAROC against a 15% hurdle"
+      },
+      {
+        "prompt": "Are there any reconciliation breaks?",
+        "expect": "A $1.2M Transaction Banking break, Severity 1, with the owner and escalation from the SOP"
+      }
+    ],
+    "tryNote": "Open “Show your work” under an answer to see the tool calls, the SQL and the number check.",
+    "scenarios": [],
+    "whatHappened": {},
+    "artifacts": [
+      {
+        "label": "Architecture",
+        "href": "https://github.com/hpk369/kpi-variance-explainer#architecture"
+      },
+      {
+        "label": "Evaluation scorecard",
+        "href": "https://github.com/hpk369/kpi-variance-explainer/blob/main/eval/results/scorecard.md"
+      },
+      {
+        "label": "Rebuild guide",
+        "href": "https://github.com/hpk369/kpi-variance-explainer/blob/main/BUILD.md"
+      },
+      {
+        "label": "Limits and controls",
+        "href": "https://github.com/hpk369/kpi-variance-explainer#limits-and-controls"
+      }
+    ],
+    "links": {
+      "source": "https://github.com/hpk369/kpi-variance-explainer",
+      "video": null,
+      "howItWorks": "https://github.com/hpk369/kpi-variance-explainer#readme",
+      "existingDemo": "https://insights.inkandinfra.com"
+    },
+    "card": {
+      "bg": "#111111",
+      "label": "#D9D9D9",
+      "preview": "steps"
+    },
+    "media": {
+      "poster": "media/kpi-variance-explainer.webp",
+      "video": "media/kpi-variance-explainer.mp4",
+      "alt": "The KPI Variance Explainer demo: suggested questions on the left, and an answer's tool calls and SQL on the right"
+    },
+    "summary": "LangGraph agent on Databricks that gets every figure from six governed Unity Catalog SQL functions and checks each number before it answers.",
+    "technical": "A LangGraph agent on Databricks. Every figure comes from one of six Unity Catalog SQL functions called with bound parameters, so the model never writes SQL, and definitions come from RAG over the bank's glossary in Vector Search. A number check matches each figure in the draft to a tool result; a mismatch goes back for up to two retries, after which the commentary is withheld and only the tool tables are shown. Underneath: a bronze, silver and gold Delta pipeline with data-quality rules and a GL reconciliation control, a 15-question MLflow evaluation, and a Power BI model on the same gold tables.",
+    "art": {
+      "seed": 8,
+      "hero": "monoliths",
+      "variant": null,
+      "place": "desert",
+      "light": "golden",
+      "stock": "portra",
+      "side": -1,
+      "figure": true,
+      "data": [
+        2.5,
+        3.18,
+        2.76,
+        3.8,
+        4.04
+      ],
+      "data_hi": 4,
+      "s": 2.3,
+      "zoom": 2.4146977719949496,
+      "cam_h": 1.3317177754249983,
+      "horizon": -0.19132064970947052,
+      "colour": 0,
+      "metal": 1
+    },
+    "status": "live",
+    "tile": "feature"
+  },
+  {
+    "slug": "northlake-deal-pricing-agent",
+    "title": "Northlake Deal Pricing Agent",
+    "titleItalicWord": "Agent",
+    "tier": "featured",
+    "ready": true,
+    "placeholder": false,
+    "pitch": "A loan-pricing agent that quotes corporate deals, cites the policy clause behind each answer, and sends anything below the bank's hurdle to a human for approval.",
+    "proves": "Fitting an AI agent into a customer's workflow and approval rules",
+    "stack": [
+      "Copilot Studio",
+      "Power Automate",
+      "Dataverse",
+      "Python",
+      "pytest",
+      "GitHub Actions"
+    ],
+    "demoMode": "external",
+    "demoLabel": "Live in Copilot Studio · no sign-in",
+    "tryThis": [
+      {
+        "prompt": "Offer C-0142 a $50M 3-year revolver at SOFR + 125 bp with a 25 bp upfront fee",
+        "expect": "Approved, 16.00% deal RAROC"
+      },
+      {
+        "prompt": "Price a $75M 5-year term loan for C-0117 at SOFR + 140 bp, 20 bp upfront",
+        "expect": "Pending: routed to the segment head at 14.28%"
+      },
+      {
+        "prompt": "What's the minimum spread for a rating-6 client on a 3-year revolver?",
+        "expect": "SOFR + 110 bp, citing the pricing policy clause"
+      }
+    ],
+    "tryNote": "RAROC is calculated by a Power Automate flow, never by the language model.",
+    "scenarios": [],
+    "whatHappened": {},
+    "artifacts": [
+      {
+        "label": "Rebuild guide",
+        "href": "https://github.com/hpk369/northlake-deal-pricing-agent/blob/main/BUILD.md"
+      },
+      {
+        "label": "Policy documents",
+        "href": "https://github.com/hpk369/northlake-deal-pricing-agent/tree/main/knowledge"
+      },
+      {
+        "label": "Reference model and tests",
+        "href": "https://github.com/hpk369/northlake-deal-pricing-agent/tree/main/tests"
+      }
+    ],
+    "links": {
+      "source": "https://github.com/hpk369/northlake-deal-pricing-agent",
+      "video": null,
+      "howItWorks": "https://github.com/hpk369/northlake-deal-pricing-agent#readme",
+      "existingDemo": "https://deals.inkandinfra.com"
+    },
+    "card": {
+      "bg": "#161616",
+      "label": "#D9D9D9",
+      "preview": "steps"
+    },
+    "media": {
+      "poster": "media/northlake-deal-pricing-agent.webp",
+      "video": "media/northlake-deal-pricing-agent.mp4",
+      "alt": "Terminal replay of the deal pricing reference model returning a RAROC and a routing decision"
+    },
+    "summary": "Copilot Studio agent that prices loans through a Power Automate flow, cites the policy clause, and logs every request to Dataverse.",
+    "technical": "A Copilot Studio agent with generative orchestration. Deal and relationship RAROC, pricing floors and the approval matrix are calculated in a Power Automate agent flow, never by the language model, and a Python reference model mirrors that flow under pytest in CI. Policy questions use retrieval over three policy documents and cite the clause. Deals below the 15% hurdle are routed through Power Automate Approvals, and every request, rejected input included, is written to a Dataverse audit table.",
+    "art": {
+      "seed": 8,
+      "hero": "portal",
+      "variant": "round",
+      "place": "sea",
+      "light": "golden",
+      "stock": "portra",
+      "side": 0,
+      "figure": true,
+      "data": [],
+      "data_hi": 0,
+      "s": 1.7,
+      "zoom": 2.4514703858650853,
+      "cam_h": 1.6954221120826394,
+      "horizon": -0.08,
+      "colour": 0,
+      "metal": 1
+    },
+    "status": "live",
+    "tile": "feature"
+  },
+  {
+    "slug": "banking-transaction-platform",
+    "title": "Banking Transaction Platform",
+    "titleItalicWord": "Platform",
+    "tier": "supporting",
+    "ready": true,
+    "placeholder": false,
+    "pitch": "A bank's payment system that flags suspicious transactions as they happen, and keeps running when something breaks.",
+    "proves": null,
+    "demoMode": "external",
+    "demoLabel": "Browser simulation of the stream · the Kafka and Spark stack runs locally",
+    "scenarios": [],
+    "whatHappened": {},
+    "links": {
+      "source": "https://github.com/hpk369/bank-platform/tree/Kafka-and-Spark-upgrade",
+      "video": null,
+      "howItWorks": "https://github.com/hpk369/bank-platform/tree/Kafka-and-Spark-upgrade#readme",
+      "existingDemo": "https://hpk369.github.io/bank-platform/"
+    },
+    "card": {
+      "bg": "#161616",
+      "label": "#D9D9D9",
+      "preview": "bars"
+    },
+    "media": {
+      "poster": "media/banking-transaction-platform.webp",
+      "video": "media/banking-transaction-platform.mp4",
+      "alt": "Animated illustration used as the Banking Transaction Platform preview"
+    },
+    "stack": [
+      "Apache Kafka",
+      "Spark Structured Streaming",
+      "Python",
+      "FastAPI",
+      "WebSocket"
+    ],
+    "tryThis": [],
+    "tryNote": "The dashboard streams synthetic transactions and raises fraud alerts as they arrive.",
+    "summary": "Kafka and Spark Structured Streaming pipeline that runs four fraud rules on every transaction and publishes alerts to a Kafka topic.",
+    "technical": "The same fraud logic in three modes: file-based Python, a Kafka producer and consumer, and a PySpark Structured Streaming job that reads the banking-transactions topic and writes to fraud-alerts and processed-transactions. Four rules run on every transaction (HIGH_AMOUNT, BALANCE_DRAIN, TRANSFER_SPIKE, DATASET_FRAUD) across 200,000 synthetic PaySim-style transactions. A FastAPI WebSocket server streams results to the dashboard; on GitHub Pages a JavaScript simulator stands in for the backend.",
+    "art": {
+      "scene": "trails",
+      "seed": 1
+    },
+    "status": "sim",
+    "tile": "wide"
+  },
+  {
+    "slug": "cinematch",
+    "title": "CineMatch",
+    "titleItalicWord": null,
+    "tier": "supporting",
+    "ready": true,
+    "placeholder": false,
+    "pitch": "A movie recommender built on Hadoop MapReduce that blends content-based and collaborative filtering into one hybrid score, using the MovieLens ratings.",
+    "proves": null,
+    "demoMode": "embed",
+    "demoLabel": "Static demo of precomputed results · no backend",
+    "embed": "https://hpk369.github.io/CineMatch/",
+    "scenarios": [],
+    "whatHappened": {},
+    "links": {
+      "source": "https://github.com/hpk369/CineMatch",
+      "video": null,
+      "howItWorks": "https://github.com/hpk369/CineMatch#readme",
+      "existingDemo": "https://hpk369.github.io/CineMatch/"
+    },
+    "card": {
+      "bg": "#111111",
+      "label": "#D9D9D9",
+      "preview": "posters"
+    },
+    "media": {
+      "poster": "media/cinematch.webp",
+      "video": "media/cinematch.mp4",
+      "alt": "A film projector throwing a beam of light"
+    },
+    "stack": [
+      "Hadoop MapReduce",
+      "Python (mrjob)",
+      "MovieLens 100K"
+    ],
+    "summary": "Hadoop MapReduce recommender in mrjob that multiplies TF-IDF genre similarity by item co-occurrence scores.",
+    "technical": "Four mrjob MapReduce jobs on Hadoop (HDFS and YARN): content-based filtering with TF-IDF-weighted genre similarity, collaborative filtering from user co-occurrence counts and a scoring pass, and a hybrid job that multiplies the two scores. It runs on the MovieLens dataset (100,004 ratings from 671 users across 9,125 movies); the demo page reads the precomputed job outputs.",
+    "art": {
+      "scene": "screen",
+      "seed": 1
+    },
+    "status": "static",
+    "tile": "narrow"
+  }
+]

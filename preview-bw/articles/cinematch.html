@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How CineMatch works · Harsh Keshruwala</title>
+<meta name="description" content="Four mrjob MapReduce jobs that score movies by genre similarity and by what similar viewers watched, then multiply the two scores into a hybrid.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%230A0A0A%27/%3E%3Ctext x=%2716%27 y=%2722%27 font-family=%27Arial%27 font-weight=%27700%27 font-size=%2716%27 fill=%27%23F2F2F2%27 text-anchor=%27middle%27%3Ehk%3C/text%3E%3C/svg%3E">
+<link rel="preload" href="../assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="bg" data-bg aria-hidden="true"></div>
+<header class="wrap bar">
+  <nav class="bar__inner" aria-label="Main">
+    <a class="bar__mark" href="../index.html#top" aria-label="Harsh Keshruwala, home">hk.</a>
+    <div class="bar__links">
+      <a href="../index.html#work">Work</a>
+      <a href="../index.html#about">About</a>
+      <a href="../notes.html" aria-current="page">Field notes</a>
+      <a href="../index.html#contact">Contact</a>
+    </div>
+    <a class="btn btn--solid btn--small bar__cta" href="../docs/resume.pdf">Résumé</a>
+  </nav>
+</header>
+<main id="main" class="wrap article">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="../notes.html">← Field notes</a><span aria-hidden="true">/</span><a href="../projects/cinematch.html">CineMatch</a></nav>
+  <header class="article__head">
+    <p class="label">How it works · Draft · 2 min read</p>
+    <h1>How CineMatch works</h1>
+    <p class="article__lead">Four mrjob MapReduce jobs that score movies by genre similarity and by what similar viewers watched, then multiply the two scores into a hybrid.</p>
+    <ul class="tags"><li>Hadoop</li><li>MapReduce</li><li>mrjob</li><li>TF-IDF</li><li>Python</li></ul>
+    <p class="article__draft">Draft. Not published yet; the wording will change.</p>
+  </header>
+  <div class="article__art media" role="img" aria-label="A lone figure on a dune at night, watching a giant glowing screen"><video autoplay muted loop playsinline preload="metadata" poster="../assets/media/art/cinematch.png" data-loop><source src="../assets/media/art/cinematch.mp4" type="video/mp4"></video></div>
+  <div class="prose">
+<h2 id="the-problem">The problem</h2>
+<p>"Because you watched X" is the recommendation everyone knows. There are two classic ways to produce it. Content-based filtering recommends movies that look like the ones you rated (here, by genre). Collaborative filtering recommends movies that people with the same history also rated. Each fails in its own way, and a hybrid tries to cover both. CineMatch builds all three as Hadoop MapReduce jobs so they can be compared on the same data.</p>
+<p>The data is the public MovieLens ratings set: 100,004 ratings from 671 users across 9,125 movies.</p>
+<h2 id="the-four-jobs">The four jobs</h2>
+<p>All four are Python, written with mrjob, and run on Hadoop (HDFS and YARN) or locally with <code>-r local</code>.</p>
+<ol><li><strong>Content-based (2 MapReduce steps).</strong> Each movie becomes a genre vector. Rare genres get more weight through IDF, <code>log(total movies / movies in the genre)</code>, so "Film-Noir" says more about taste than "Drama". Each user gets a genre profile from the movies they rated, and movies are scored against that profile.</li><li><strong>Co-occurrence (2 steps).</strong> Counts how often two movies are rated by the same user. This is the expensive one: the number of pairs grows with the square of each user's history.</li><li><strong>Collaborative scoring (2 steps).</strong> For each user and each candidate movie, adds up the user's rating of every movie they've seen times how often that movie co-occurs with the candidate.</li><li><strong>Hybrid (1 job).</strong> Multiplies the content score by the collaborative score for each user and movie pair.</li></ol>
+<p>Every job writes tab-separated lines, <code>userId, movieId, title, score</code>, sorted by user and then by score.</p>
+<h2 id="why-multiply">Why multiply</h2>
+<p>Multiplying means a movie only ranks high when both methods agree. It also means a movie gets no hybrid score at all unless both methods recommended it to that user, which is the main limit of this design (below).</p>
+<h2 id="the-demo">The demo</h2>
+<p>The public demo doesn't run Hadoop. A script turns the job outputs into JSON, and a static page on GitHub Pages reads it, so you can pick a user and compare the three lists without a cluster. It is a precomputed result, and the site labels it as static.</p>
+<h2 id="where-it-breaks">Where it breaks</h2>
+<ul><li>Hybrid results only exist where both methods overlap, so some users get short hybrid lists. The demo should make that obvious or fill the gap.</li><li>Genres are a thin signal. Two dramas can have nothing in common.</li><li>Co-occurrence counts favour popular movies; there's no normalisation for popularity yet.</li><li>New users and new movies get nothing from collaborative filtering until they have ratings (the cold-start problem).</li></ul>
+<h2 id="how-i-d-build-it-today">How I'd build it today</h2>
+<p>The same logic is a few hundred lines of PySpark or a handful of SQL queries in a warehouse, and embeddings would replace genre vectors. MapReduce is still a clear way to see the shape of the problem: what gets grouped by what, and where the shuffle gets expensive.</p>
+  </div>
+  <div class="article__links"><a class="btn btn--demo" href="https://hpk369.github.io/CineMatch/" target="_blank" rel="noopener">Open the demo <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M9 7h8v8"/></svg></a><a class="btn" href="../projects/cinematch.html">Back to the project</a><a class="btn" href="https://github.com/hpk369/CineMatch" target="_blank" rel="noopener"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg> Source on GitHub <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M9 7h8v8"/></svg></a></div>
+</main>
+<footer class="wrap foot">
+  <span>Harsh Keshruwala · Windsor, Ontario</span>
+  <span>Orb and dither background ported from React Bits · <a href="../THIRD_PARTY_NOTICES.md">notices</a></span>
+</footer>
+<script src="../assets/js/dither.js" defer></script>
+<script src="../assets/js/orb.js" defer></script>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,112 @@
+[
+ {
+  "date": "2026-12-07",
+  "file": "assets/media/art/kpi-variance-explainer",
+  "topic": "KPI Variance Explainer",
+  "hero": "monoliths",
+  "variant": null,
+  "place": "desert",
+  "light": "golden",
+  "stock": "portra",
+  "seed": 8
+ },
+ {
+  "date": "2026-12-07",
+  "file": "assets/media/art/northlake-deal-pricing-agent",
+  "topic": "Northlake Deal Pricing Agent",
+  "hero": "portal",
+  "variant": "round",
+  "place": "sea",
+  "light": "golden",
+  "stock": "portra",
+  "seed": 8
+ },
+ {
+  "date": "2026-12-07",
+  "file": "assets/media/posts/rag-proof-of-concept-a-customer-can-trust.png",
+  "topic": "Shipping a RAG proof of concept a customer can trust",
+  "hero": "stack",
+  "variant": "pages",
+  "place": "sea",
+  "light": "dawn",
+  "stock": "portra",
+  "seed": 783
+ },
+ {
+  "date": "2026-12-07",
+  "file": "assets/media/posts/rate-limits-in-production.png",
+  "topic": "Rate limits in production LLM apps",
+  "hero": "pillars",
+  "variant": null,
+  "place": "desert",
+  "light": "golden",
+  "stock": "faded70s",
+  "seed": 61
+ },
+ {
+  "date": "2026-12-07",
+  "file": "assets/media/posts/the-customer-side-of-agent-evals.png",
+  "topic": "The customer side of agent observability and evals",
+  "hero": "beacon",
+  "variant": null,
+  "place": "night",
+  "light": "night",
+  "stock": "cinestill",
+  "seed": 853
+ },
+ {
+  "date": "2026-12-07",
+  "file": "assets/media/posts/the-customer-side-of-mcp.png",
+  "topic": "The customer side of MCP",
+  "hero": "ring",
+  "variant": null,
+  "place": "sea",
+  "light": "dawn",
+  "stock": "portra",
+  "seed": 227
+ },
+ {
+  "date": "2026-12-07",
+  "file": "assets/media/posts/the-customer-side-of-open-models.png",
+  "topic": "The customer side of self-hosted open models",
+  "hero": "dome",
+  "variant": null,
+  "place": "meadow",
+  "light": "golden",
+  "stock": "portra",
+  "seed": 90
+ },
+ {
+  "date": "2026-12-07",
+  "file": "assets/media/posts/the-customer-side-of-rag.png",
+  "topic": "The customer side of RAG",
+  "hero": "stack",
+  "variant": "pages",
+  "place": "fog",
+  "light": "dawn",
+  "stock": "ektachrome",
+  "seed": 15
+ },
+ {
+  "date": "2026-12-07",
+  "file": "assets/media/posts/the-customer-side-of-sso.png",
+  "topic": "The customer side of SSO for AI tools",
+  "hero": "portal",
+  "variant": "door",
+  "place": "sea",
+  "light": "dawn",
+  "stock": "portra",
+  "seed": 879
+ },
+ {
+  "date": "2026-12-07",
+  "file": "assets/media/posts/what-a-good-escalation-looks-like.png",
+  "topic": "What a good escalation looks like",
+  "hero": "stairs",
+  "variant": null,
+  "place": "desert",
+  "light": "golden",
+  "stock": "portra",
+  "seed": 962
+ }
+]
