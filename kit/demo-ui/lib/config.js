@@ -37,6 +37,18 @@ export function findSecrets(value, path = 'config', out = []) {
 
 const isPlaceholder = (s) => !s || /^REPLACE/i.test(String(s));
 
+// The bar, back link and footer link to the portfolio, as its own pages do.
+export function siteDefaults(site = {}, links = {}) {
+  return {
+    home: site.home || links.portfolio || 'https://portfolio.inkandinfra.com/',
+    owner: site.owner || 'Harsh Keshruwala',
+    location: site.location ?? 'Windsor, Ontario',
+    nav: site.nav || [{ label: 'Work', href: '#work' }, { label: 'About', href: '#about' }, { label: 'Field notes', href: 'notes.html' }, { label: 'Contact', href: '#contact' }],
+    cta: site.cta === null ? null : (site.cta || { label: 'Résumé', href: 'docs/resume.pdf' }),
+    back: site.back || { label: '← All projects', href: '#work' },
+  };
+}
+
 export function normalize(raw, base) {
   const errors = [];
   const c = structuredClone(raw || {});
@@ -76,7 +88,9 @@ export function normalize(raw, base) {
     config: {
       version: c.version || 1,
       look: c.look === 'mono' ? 'mono' : 'bw',
-      appearance: ['dark', 'light'].includes(c.appearance) ? c.appearance : 'auto',
+      appearance: ['auto', 'light'].includes(c.appearance) ? c.appearance : 'dark',   // the portfolio is dark
+      background: c.background === 'none' ? 'none' : 'dither',
+      site: siteDefaults(c.site, p.links),
       base,
       project: { stack: [], links: {}, nav: [], ...p },
       intro: c.intro || {},

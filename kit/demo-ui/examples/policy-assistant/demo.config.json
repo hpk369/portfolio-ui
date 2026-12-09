@@ -2,10 +2,10 @@
   "$schema": "../../demo.config.schema.json",
   "version": 1,
   "look": "bw",
-  "appearance": "auto",
   "project": {
     "name": "Bank Policy Assistant",
     "pitch": "An AI assistant that answers staff questions about a bank's policies, shows which document each answer came from, and says \"I don't know\" instead of guessing.",
+    "proves": "Building a proof of concept a customer can trust",
     "stack": [
       "Python",
       "pgvector",

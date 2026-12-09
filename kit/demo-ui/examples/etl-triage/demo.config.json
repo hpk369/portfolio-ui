@@ -2,7 +2,6 @@
   "$schema": "../../demo.config.schema.json",
   "version": 1,
   "look": "bw",
-  "appearance": "auto",
   "project": {
     "name": "ETL Triage Agent",
     "pitch": "When a data pipeline breaks, this agent works out what broke and how serious it is, then alerts the right person with a suggested fix.",

@@ -2,7 +2,6 @@
   "$schema": "../../demo.config.schema.json",
   "version": 1,
   "look": "bw",
-  "appearance": "auto",
   "project": {
     "name": "Banking Transaction Platform",
     "pitch": "A bank's payment system that flags suspicious transactions as they happen, and explains each alert in one sentence.",

@@ -2,10 +2,10 @@
   "$schema": "../../demo.config.schema.json",
   "version": 1,
   "look": "bw",
-  "appearance": "auto",
   "project": {
     "name": "Northlake Deal Pricing Agent",
     "pitch": "An AI agent that prices corporate loans for a fictional bank, does the maths in code, and sends risky deals to a human.",
+    "proves": "Fitting an AI agent into a customer's workflow and approval rules",
     "stack": [
       "Copilot Studio",
       "Power Automate",

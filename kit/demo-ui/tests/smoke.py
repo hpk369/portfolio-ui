@@ -134,7 +134,7 @@ def main():
                 page.wait_for_timeout(7000)
                 status = page.locator(".du-status").text_content()
                 overflow = page.evaluate("Math.max(document.documentElement.scrollWidth - innerWidth, "
-                                         "...[...document.querySelectorAll('.du-stage, .du-panel')].map(e => e.scrollWidth - e.clientWidth))")
+                                         "...[...document.querySelectorAll('.project, .project__try, .du-stage__body')].map(e => e.scrollWidth - e.clientWidth))")
                 page.screenshot(path=str(SHOTS / f"{name}-{width}.png"), full_page=True)
                 check(not errors, f"{name} @{width}: no script errors {errors[:1]}")
                 check(bool(status) and status != "Starting", f"{name} @{width}: settled on a labelled state ({status})")

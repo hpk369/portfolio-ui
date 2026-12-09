@@ -2,7 +2,6 @@
   "$schema": "../../demo.config.schema.json",
   "version": 1,
   "look": "bw",
-  "appearance": "auto",
   "project": {
     "name": "CineMatch",
     "pitch": "Movie recommendations three ways (by content, by similar viewers, and both), side by side so you can see why each one picks what it does.",

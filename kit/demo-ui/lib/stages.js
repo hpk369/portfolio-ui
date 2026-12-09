@@ -57,7 +57,7 @@ export function api(body, ctx) {
     fields[f.name] = control;
     form.append(field);
   }
-  const run = h('button', { class: 'du-btn du-btn--solid', type: 'submit' }, live.submitLabel || 'Run');
+  const run = h('button', { class: 'btn btn--solid btn--small', type: 'submit' }, live.submitLabel || 'Run');
   form.append(h('div', { class: 'du-form__row' }, run, h('span', { class: 'du-form__hint' }, live.hint || `Answers come from the live backend. Each request is capped and rate limited.`)));
   const result = h('div', { class: 'du-result', 'aria-live': 'polite' });
   body.append(form, result);

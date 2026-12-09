@@ -61,10 +61,10 @@ export class Player {
     const rec = this.rec;
     const steps = (rec.steps || []).slice().sort((a, b) => a.t_ms - b.t_ms);
     this.total = rec.duration_ms || (steps.length ? steps[steps.length - 1].t_ms + 1200 : 0);
-    this.btn = h('button', { class: 'du-btn du-btn--small', type: 'button', 'aria-label': 'Play', onclick: () => (this.playing ? this.pause() : this.play()) });
-    this.speedBtn = h('button', { class: 'du-btn du-btn--small', type: 'button', title: 'Playback speed', onclick: () => this.cycleSpeed() }, `${this.speed}×`);
-    const restart = h('button', { class: 'du-btn du-btn--small', type: 'button', onclick: () => this.restart() }, 'Restart');
-    const skip = h('button', { class: 'du-btn du-btn--small', type: 'button', onclick: () => this.seek(this.total) }, 'Skip to end');
+    this.btn = h('button', { class: 'du-btn', type: 'button', 'aria-label': 'Play', onclick: () => (this.playing ? this.pause() : this.play()) });
+    this.speedBtn = h('button', { class: 'du-btn', type: 'button', title: 'Playback speed', onclick: () => this.cycleSpeed() }, `${this.speed}×`);
+    const restart = h('button', { class: 'du-btn', type: 'button', onclick: () => this.restart() }, 'Restart');
+    const skip = h('button', { class: 'du-btn', type: 'button', onclick: () => this.seek(this.total) }, 'Skip to end');
     this.bar = h('i');
     this.list = h('ol', { class: 'du-player__steps', 'aria-live': 'polite' });
     this.steps = steps.map((s) => {

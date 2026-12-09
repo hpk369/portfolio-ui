@@ -4,54 +4,80 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>demo-ui · examples</title>
-<meta name="color-scheme" content="dark light">
+<meta name="color-scheme" content="dark">
+<link rel="preload" href="../fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../demo-ui.css">
 <style>
-  .g-head { padding: 48px 0 24px; }
-  .g-head h1 { margin: 8px 0 0; font-size: clamp(28px, 4vw, 44px); letter-spacing: -0.03em; font-weight: 600; }
-  .g-head p { max-width: 64ch; color: var(--du-ink-2); }
-  .g-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; padding-bottom: 48px; }
-  .g-card { display: grid; gap: 10px; align-content: start; }
-  .g-card h2 { margin: 0; font-size: 17px; font-weight: 600; }
-  .g-card p { margin: 0; }
-  .g-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  /* The portfolio's page head and project tiles (site.css), for this gallery only. */
+  .du .page-head { max-width: 760px; padding-top: 56px; padding-bottom: 32px; }
+  .du .page-head h1 { margin: 8px 0 16px; font-size: clamp(44px, 7vw, 80px); line-height: 1; letter-spacing: -0.05em; }
+  .du .page-head p:not(.label) { margin: 0; font-size: 19px; color: var(--ink-2); }
+  .du .page-head code { font-size: 0.85em; color: var(--ink); }
+  .du .bento { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding-bottom: 64px; }
+  .du .tile { --x: 30%; --y: 0%; display: flex; flex-direction: column; justify-content: space-between; gap: 24px; min-height: 240px; padding: 28px; border-radius: 24px; background: radial-gradient(420px circle at var(--x) var(--y), rgba(255, 255, 255, 0.10), transparent 60%), var(--surface); border: 1px solid rgba(255, 255, 255, 0.12); transition: border-color 0.3s ease; }
+  .du .tile:hover { border-color: rgba(255, 255, 255, 0.3); }
+  .du .tile__top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .du .tile__body { display: flex; flex-direction: column; gap: 12px; }
+  .du .tile h2 { margin: 0; font-size: 28px; letter-spacing: -0.03em; line-height: 1.15; }
+  .du .tile p { margin: 0; font-size: 15px; color: var(--ink-2); }
+  .du .tile .stack { font-family: var(--mono); font-size: 12px; color: var(--faint); }
+  .du .tile__actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  @media (max-width: 900px) { .du .bento { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body class="du">
-<main class="du-wrap">
-  <header class="g-head">
-    <div class="du-label">demo-ui · examples</div>
+<div class="bg" data-bg aria-hidden="true"></div>
+<main id="main" class="wrap">
+  <header class="page-head">
+    <p class="label">demo-ui · examples</p>
     <h1>One page, configured per demo</h1>
-    <p>Each card below is the same package driven by a different <code>demo.config.json</code>. Open one, switch the look, or add <code>&amp;mode=replay</code> to see the fallback a visitor gets when the live backend is down.</p>
+    <p>Each tile is the same package driven by a different <code>demo.config.json</code>, built from the portfolio's own elements. Open one, or see the fallback a visitor gets when the live backend is down.</p>
   </header>
-  <section class="g-grid" id="grid"></section>
+  <section class="bento" id="grid"></section>
 </main>
+<script src="../vendor/dither.js"></script>
 <script type="module">
   const DEMOS = [
-    ['etl-triage', 'Present · replay', 'Recorded tool calls with a step list, speed control and outcome.'],
-    ['northlake', 'Present · live embed', 'A Copilot Studio chat in a frame, prompts to copy, recorded fallback.'],
-    ['kpi-variance', 'Present · Hugging Face Space', 'Waits for a sleeping Space to wake, with a timer and a way out.'],
-    ['banking', 'Present · in-browser simulation', 'A custom module: a synthetic payment stream and explained alerts.'],
-    ['cinematch', 'Present · its own page', 'Wraps an existing static demo without changing it.'],
-    ['policy-assistant', 'Future · API + recordings', 'A form sent to your backend, answers drawn as cited blocks.'],
+    ['etl-triage', 'Present', 'static', 'Recorded tool calls with a step list, speed control and outcome.'],
+    ['northlake', 'Present', 'live', 'A Copilot Studio chat in the stage, prompts to copy, a recorded fallback.'],
+    ['kpi-variance', 'Present', 'live', 'Waits for a sleeping Hugging Face Space, with a timer and a way out.'],
+    ['banking', 'Present', 'sim', 'Its own browser code: a synthetic payment stream with explained alerts.'],
+    ['cinematch', 'Present', 'live', 'Wraps an existing static demo without changing it.'],
+    ['policy-assistant', 'Future', 'static', 'A form sent to your backend, answers drawn as cited blocks.'],
   ];
+  const STATUS = { live: 'Live', sim: 'Simulated', static: 'Recorded' };
+  const el = (tag, cls, text) => Object.assign(document.createElement(tag), cls ? { className: cls } : {}, text ? { textContent: text } : {});
   const grid = document.getElementById('grid');
-  for (const [slug, kind, text] of DEMOS) {
+  for (const [slug, when, status, text] of DEMOS) {
     const cfg = await (await fetch(`${slug}/demo.config.json`)).json();
     const url = (q = '') => `../preview.html?config=examples/${slug}/demo.config.json${q}`;
-    const card = document.createElement('article');
-    card.className = 'du-panel g-card';
-    const h2 = Object.assign(document.createElement('h2'), { textContent: cfg.project.name });
-    const tag = Object.assign(document.createElement('span'), { className: 'du-tag', textContent: kind });
-    const p = Object.assign(document.createElement('p'), { textContent: text });
-    const row = document.createElement('div');
-    row.className = 'g-row';
-    for (const [label, q, cls] of [['Open', '', 'du-btn du-btn--solid du-btn--small'], ['Mono look', '&look=mono', 'du-btn du-btn--small'], ['Light', '&appearance=light', 'du-btn du-btn--small'], ['Fallback', '&mode=replay', 'du-btn du-btn--small']]) {
-      if (q === '&mode=replay' && !cfg.examples.some((e) => e.recording)) continue;
-      row.append(Object.assign(document.createElement('a'), { className: cls, href: url(q), textContent: label }));
+    const tile = el('article', 'tile');
+    const top = el('div', 'tile__top');
+    top.append(el('span', 'label', `${when} demo`), el('span', `status status--${status}`, STATUS[status]));
+    const body = el('div', 'tile__body');
+    body.append(el('h2', '', cfg.project.name), el('p', '', text), el('span', 'stack', (cfg.project.stack || []).join(' · ')));
+    const actions = el('div', 'tile__actions');
+    const open = el('a', 'btn btn--demo btn--small', 'Open the demo');
+    open.href = url();
+    actions.append(open);
+    if (cfg.examples.some((e) => e.recording) && cfg.modes.live) {
+      const fb = el('a', 'btn btn--small', 'See the fallback');
+      fb.href = url('&mode=replay');
+      actions.append(fb);
     }
-    card.append(tag, h2, p, row);
-    grid.append(card);
+    const mono = el('a', 'btn btn--small', 'Mono look');
+    mono.href = url('&look=mono');
+    actions.append(mono);
+    tile.append(top, body, actions);
+    tile.addEventListener('pointermove', (e) => {
+      const r = tile.getBoundingClientRect();
+      tile.style.setProperty('--x', `${e.clientX - r.left}px`);
+      tile.style.setProperty('--y', `${e.clientY - r.top}px`);
+    });
+    grid.append(tile);
+  }
+  if (window.HK?.mountDither && document.createElement('canvas').getContext('webgl2')) {
+    window.HK.mountDither(document.querySelector('[data-bg]'), { waveColor: [0.05, 0.05, 0.05], backgroundColor: 'transparent', colorNum: 4, pixelSize: 2, waveSpeed: 0.03, waveFrequency: 3, waveAmplitude: 0.3, mouseRadius: 0.6, mouseEffect: 'erase', clickRipple: false, intro: true });
   }
 </script>
 </body>

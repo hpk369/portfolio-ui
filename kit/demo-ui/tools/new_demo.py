@@ -16,7 +16,7 @@ import shutil
 from pathlib import Path
 
 KIT = Path(__file__).resolve().parent.parent
-PACKAGE = ["demo-ui.css", "demo-ui.js", "demo.config.schema.json", "VERSION", "lib", "fonts", "tools"]
+PACKAGE = ["demo-ui.css", "demo-ui.js", "demo.config.schema.json", "VERSION", "THIRD_PARTY_NOTICES.md", "lib", "fonts", "vendor", "tools"]
 
 
 def starter(name: str, stage: str) -> dict:

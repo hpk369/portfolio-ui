@@ -1,9 +1,18 @@
 # demo-ui · one configurable page for every project demo
 
-demo-ui is the page around a demo. It has the bar, the honesty notice, the plain-English pitch,
-**Try it** examples, the stage, "What just happened", the customer artifacts and the footer.
+demo-ui is the page around a demo, built from the black-and-white portfolio's own elements:
+
+- the glass bar and the "← All projects" link
+- the glass project card, with the label and status mark, the big title and the pitch
+- the "Questions to try" cards, the Proves and Built with facts, and the customer artifact pills
+- the Source on GitHub button, the dithered background and the footer
+
+The demo itself sits where the project page shows its art: in the dark panel on the right, with
+"What just happened" under it.
+
 A demo doesn't write any HTML. It writes one `demo.config.json`, and the package builds the
-page from it.
+page from it. The portfolio elements mirror `preview-bw/assets/css/site.css` on the
+`preview/bw-redesign` branch. Keep the two in step when either changes.
 
 It follows the demo standard in `CLAUDE.md`:
 
@@ -18,8 +27,8 @@ It follows the demo standard in `CLAUDE.md`:
   - `Simulation · runs in your browser`
 - **Guardrails:** input caps, a per-visitor cooldown, and a guard that turns live mode off if
   the config contains anything that looks like a key.
-- **Two looks:** `bw` (the black-and-white redesign) and `mono` (the current site). Each has a
-  dark and a light version.
+- **Looks:** `bw` (the portfolio, the default) and `mono` (the current site: square corners, one
+  red accent). Both are dark by default like the portfolio, with a light version if you need it.
 - **Lightweight:** plain HTML, CSS and ES modules, with no build step. It runs on GitHub Pages
   and works at phone width.
 
@@ -68,9 +77,11 @@ starter config points to with `$schema`.
 
 | Field | What it's for |
 | --- | --- |
-| `name` | Page title and bar heading. |
-| `pitch` | One plain-English sentence, shown big. The recruiter reads this first. |
-| `stack` | Short tags under the name. |
+| `name` | The big title. |
+| `pitch` | One plain-English sentence under it. The recruiter reads this first. |
+| `proves` | The customer-facing skill this demo proves: the portfolio's **Proves** fact. |
+| `stack` | The **Built with** fact. |
+| `facts` | Extra fact rows: `[{label, value}]`. |
 | `notice` | The honesty line: what is fictional, synthetic, simulated or recorded. `**bold**` works. |
 | `links` | `readme`, `source`, `video`, `portfolio`. |
 | `nav` | Extra links for the bar. |
@@ -79,7 +90,7 @@ starter config points to with `$schema`.
 
 | Field | What it's for |
 | --- | --- |
-| `eyebrow` | Small label above the pitch. Defaults to "Live demo", "Replay demo" or "Interactive demo", to match the first mode. |
+| `eyebrow` | The small label above the title. Defaults to "Live demo", "Replay demo" or "Interactive demo", to match the first mode. |
 | `text` | One or two sentences under the pitch. |
 | `hint` | A line above the examples. |
 
@@ -107,8 +118,10 @@ These are the 2–3 one-click **Try it** examples. Each one has:
 | `happened` | Default "What just happened" text before an example is picked. |
 | `artifacts` | Customer artifacts: Architecture, Quickstart, Troubleshooting and Known limitations. `check_config.py` warns if one is missing. |
 | `footer` | The footer line. Defaults to the notice. |
-| `look` | `"bw"` or `"mono"`. |
-| `appearance` | `"auto"`, `"dark"` or `"light"`. |
+| `look` | `"bw"` (default) or `"mono"`. |
+| `appearance` | `"dark"` (default), `"light"` or `"auto"`. |
+| `background` | `"dither"` (default) or `"none"`. |
+| `site` | The bar, back link and footer. `home`, `owner`, `location`, `nav`, `cta` (the Résumé button; `null` hides it), `back`. The defaults match the portfolio, with links relative to `https://portfolio.inkandinfra.com/`. They assume the redesigned portfolio's pages (`#work`, `notes.html`, `docs/resume.pdf`), so check them before a demo moves over while the old site is still live. |
 
 **`modes`**
 
@@ -295,6 +308,12 @@ Each present demo has a starting config in `examples/`, with the pitch, prompts,
 address taken from its current page. Moving one over means running `new_demo.py --update` into its `docs/` folder, then copying its example
 config and recordings across. Its own `kit-demo v1` frame (`kit/demo`) keeps working until
 then. Nothing in the project repos has been changed.
+
+## Third-party code
+
+`vendor/dither.js` is the portfolio's port of the React Bits Dither background (MIT + Commons
+Clause). It may be used as part of Harsh's portfolio and demo sites, but not redistributed as a
+component. See `THIRD_PARTY_NOTICES.md`; the footer links to it whenever the background is on.
 
 ## Versioning
 

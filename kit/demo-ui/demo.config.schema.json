@@ -21,16 +21,16 @@
         "mono"
       ],
       "default": "bw",
-      "description": "bw: the black-and-white redesign. mono: the current Mono site."
+      "description": "bw: the black-and-white portfolio's own elements (default). mono: the current Mono site."
     },
     "appearance": {
       "enum": [
-        "auto",
         "dark",
-        "light"
+        "light",
+        "auto"
       ],
-      "default": "auto",
-      "description": "auto follows the visitor's system setting."
+      "default": "dark",
+      "description": "The portfolio is dark. auto follows the visitor's system setting."
     },
     "project": {
       "type": "object",
@@ -97,6 +97,29 @@
               }
             },
             "additionalProperties": false
+          }
+        },
+        "proves": {
+          "type": "string",
+          "description": "The customer-facing skill this demo proves, one line (the portfolio's PROVES fact)."
+        },
+        "facts": {
+          "type": "array",
+          "description": "Extra rows for the facts list",
+          "items": {
+            "type": "object",
+            "required": [
+              "label",
+              "value"
+            ],
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            }
           }
         }
       }
@@ -590,6 +613,86 @@
     },
     "footer": {
       "type": "string"
+    },
+    "background": {
+      "enum": [
+        "dither",
+        "none"
+      ],
+      "default": "dither",
+      "description": "The portfolio's dithered background (bw look, dark scheme, WebGL2 only)."
+    },
+    "site": {
+      "type": "object",
+      "description": "The bar, back link and footer. Defaults match the portfolio; hrefs are relative to home.",
+      "properties": {
+        "home": {
+          "type": "string",
+          "default": "https://portfolio.inkandinfra.com/"
+        },
+        "owner": {
+          "type": "string"
+        },
+        "location": {
+          "type": "string"
+        },
+        "nav": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "label",
+              "href"
+            ],
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "href": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "cta": {
+          "oneOf": [
+            {
+              "type": "object",
+              "required": [
+                "label",
+                "href"
+              ],
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "href": {
+                  "type": "string"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The solid button in the bar (Résumé); null hides it."
+        },
+        "back": {
+          "type": "object",
+          "required": [
+            "label",
+            "href"
+          ],
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "href": {
+              "type": "string"
+            }
+          }
+        }
+      }
     }
   }
 }

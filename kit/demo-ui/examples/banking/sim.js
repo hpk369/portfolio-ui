@@ -35,8 +35,8 @@ export function mount(el, ctx) {
   const rows = h('tbody');
   const alerts = h('ol', { class: 'du-alerts' });
   const empty = h('p', { class: 'du-form__hint' }, 'No alerts yet. Inject a pattern from the examples on the left.');
-  const playBtn = h('button', { class: 'du-btn du-btn--small', type: 'button', onclick: () => toggle() }, 'Pause');
-  const speedBtn = h('button', { class: 'du-btn du-btn--small', type: 'button', onclick: () => { speed = speed === 4 ? 1 : speed * 2; speedBtn.textContent = `${speed}×`; restart(); } }, '1×');
+  const playBtn = h('button', { class: 'du-btn', type: 'button', onclick: () => toggle() }, 'Pause');
+  const speedBtn = h('button', { class: 'du-btn', type: 'button', onclick: () => { speed = speed === 4 ? 1 : speed * 2; speedBtn.textContent = `${speed}×`; restart(); } }, '1×');
 
   el.append(h('div', { class: 'du-result', style: 'border-top:0' },
     h('div', { class: 'du-form__row' }, playBtn, speedBtn, h('span', { class: 'du-form__hint' }, 'Synthetic payments, generated here from a fixed seed.')),
@@ -84,7 +84,7 @@ export function mount(el, ctx) {
     empty.hidden = true;
     const rules = Object.values(RULES).filter((r) => hits.includes(r.id));
     const why = h('span', { hidden: true }, rules.map((r) => `${r.id} ${r.name}: ${r.why(tx, acc, n)}`).join(' '));
-    const btn = h('button', { class: 'du-btn du-btn--small', type: 'button', style: 'justify-self:start;margin-top:6px', onclick: () => { why.hidden = !why.hidden; btn.textContent = why.hidden ? 'Explain' : 'Hide'; } }, 'Explain');
+    const btn = h('button', { class: 'du-btn', type: 'button', style: 'justify-self:start;margin-top:6px', onclick: () => { why.hidden = !why.hidden; btn.textContent = why.hidden ? 'Explain' : 'Hide'; } }, 'Explain');
     alerts.prepend(h('li', {},
       h('b', {}, `${time} · ${tx.id} · ${acc.id} · ${money(tx.amount)} · ${rules.map((r) => r.name).join(' + ')}`), why, btn));
     while (alerts.children.length > 6) alerts.lastChild.remove();

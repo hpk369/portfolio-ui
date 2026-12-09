@@ -2,11 +2,15 @@
   "$schema": "demo-ui/demo.config.schema.json",
   "version": 1,
   "look": "bw",
-  "appearance": "auto",
   "project": {
     "name": "Project name",
     "pitch": "One plain-English sentence: what problem this solves, for whom.",
-    "stack": ["Python", "FastAPI", "Claude API"],
+    "proves": "The customer-facing skill this shows, in one line",
+    "stack": [
+      "Python",
+      "FastAPI",
+      "Claude API"
+    ],
     "notice": "**Example Co. is fictional.** All data in this demo is synthetic.",
     "links": {
       "readme": "https://github.com/hpk369/REPLACE_REPO#readme",
@@ -27,9 +31,14 @@
       "url": "REPLACE_WITH_THE_LIVE_APP_URL",
       "title": "Chat with the agent",
       "limits": "Limited to 50 requests a day",
-      "health": { "type": "hf-space", "space": "hpk369/REPLACE_SPACE_NAME" }
+      "health": {
+        "type": "hf-space",
+        "space": "hpk369/REPLACE_SPACE_NAME"
+      }
     },
-    "replay": { "title": "Recorded run" }
+    "replay": {
+      "title": "Recorded run"
+    }
   },
   "examples": [
     {
@@ -61,10 +70,26 @@
     "Pick an example and this panel explains what the demo just did, in three plain sentences."
   ],
   "artifacts": [
-    { "label": "Architecture", "href": "https://github.com/hpk369/REPLACE_REPO#architecture", "note": "Diagram and data flow" },
-    { "label": "Quickstart", "href": "https://github.com/hpk369/REPLACE_REPO#quickstart", "note": "Run it locally" },
-    { "label": "Troubleshooting", "href": "https://github.com/hpk369/REPLACE_REPO#troubleshooting", "note": "Errors, causes, fixes" },
-    { "label": "Known limitations", "href": "https://github.com/hpk369/REPLACE_REPO#known-limitations", "note": "What it doesn't do" }
+    {
+      "label": "Architecture",
+      "href": "https://github.com/hpk369/REPLACE_REPO#architecture",
+      "note": "Diagram and data flow"
+    },
+    {
+      "label": "Quickstart",
+      "href": "https://github.com/hpk369/REPLACE_REPO#quickstart",
+      "note": "Run it locally"
+    },
+    {
+      "label": "Troubleshooting",
+      "href": "https://github.com/hpk369/REPLACE_REPO#troubleshooting",
+      "note": "Errors, causes, fixes"
+    },
+    {
+      "label": "Known limitations",
+      "href": "https://github.com/hpk369/REPLACE_REPO#known-limitations",
+      "note": "What it doesn't do"
+    }
   ],
   "footer": "Example Co. is fictional and all data is synthetic."
 }

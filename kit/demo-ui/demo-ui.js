@@ -1,4 +1,4 @@
-// demo-ui v1.0.0 · builds a whole demo page from demo.config.json.
+// demo-ui v1.1.0 · builds a whole demo page from demo.config.json, out of the portfolio's own elements.
 //
 //   <body data-config="demo.config.json"> <div id="demo"></div>
 //   <script type="module" src="demo-ui/demo-ui.js"></script>
@@ -11,7 +11,7 @@ import { probe } from './lib/probe.js';
 import { Player, recordingLabel } from './lib/replay.js';
 import { embed, api, custom } from './lib/stages.js';
 
-export const VERSION = '1.0.0';
+export const VERSION = '1.1.0';
 const MODE_NAME = { live: 'Live', replay: 'Recorded', sim: 'Simulation' };
 const ACTION = { embed: 'Copy prompt', api: 'Run', custom: 'Run', replay: 'Play recording', sim: 'Run' };
 
@@ -27,21 +27,18 @@ class DemoPage {
     this.token = 0;
   }
 
-  // ---------- page ----------
+  // ---------- page: the portfolio's own elements ----------
   build() {
-    const { project: p, intro, examples, how, artifacts } = this.c;
+    const { project: p, intro, examples, how, artifacts, site } = this.c;
+    const dither = document.documentElement.dataset.look === 'bw' && this.c.background !== 'none';
     document.title = `${p.name} · live demo`;
     const links = p.links || {};
-    const portfolio = links.portfolio || 'https://portfolio.inkandinfra.com/';
-    const nav = [
-      links.readme && link('How it works', links.readme),
-      links.source && link('Source', links.source),
-      links.video && link('Video', links.video),
-      ...(p.nav || []).map((n) => link(n.label, n.href)),
-      link('All projects ↗', portfolio, 'du-bar__home'),
-    ];
+    const home = site.home;
+    const ext = { target: '_blank', rel: 'noopener' };
+    const arrow = () => svg('<path d="M7 17L17 7M9 7h8v8"/>', true);
 
-    this.statusEl = h('span', { class: 'du-status' });
+    this.statusEl = h('span', { class: 'status status--wait' }, 'Starting');
+    this.honestEl = h('span', { class: 'du-honest du-status du-status--wait' });
     this.metaEl = h('span', { class: 'du-stage__meta' });
     this.modesEl = h('div', { class: 'du-modes', role: 'group', 'aria-label': 'Demo mode' });
     this.openEl = h('span');
@@ -52,65 +49,77 @@ class DemoPage {
     this.exampleEls = new Map();
     this.happenedEl = h('ol');
 
-    const exampleList = h('div', { class: 'du-examples' }, examples.map((ex) => {
-      const btn = h('button', { class: 'du-ex', type: 'button', 'aria-pressed': 'false', onclick: () => this.pick(ex) },
-        h('span', { class: 'du-ex__label' }, ex.label),
-        ex.prompt ? h('span', { class: 'du-ex__prompt' }, ex.prompt) : null,
-        h('span', { class: 'du-ex__row' },
-          ex.expect ? h('span', { class: 'du-tag' }, ex.expect) : null,
-          ex.kind === 'break' ? h('span', { class: 'du-tag du-tag--break' }, 'Try to break it') : null,
-          h('span', { class: 'du-ex__action' })));
+    const asks = h('ul', {}, examples.map((ex) => {
+      const btn = h('button', { class: 'du-ask du-ex', type: 'button', 'aria-pressed': 'false', onclick: () => this.pick(ex) },
+        h('span', { class: 'du-ask__label' }, ex.label),
+        ex.prompt ? h('code', {}, ex.prompt) : null,
+        h('span', { class: 'du-ask__row' },
+          ex.expect ? h('span', {}, ex.expect) : null,
+          ex.kind === 'break' ? h('span', { class: 'du-break' }, 'Try to break it') : null,
+          h('span', { class: 'du-ask__action' })));
       this.exampleEls.set(ex.id, btn);
-      return btn;
+      return h('li', {}, btn);
     }));
+
+    const facts = [['Proves', p.proves], ['Built with', p.stack.join(' · ')], ...(p.facts || []).map((f) => [f.label, f.value])].filter(([, v]) => v);
+    const sourceBtn = links.source ? h('a', { class: 'btn btn--small', href: links.source, ...ext },
+      svg('<path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>', false, '0 0 16 16'),
+      ' Source on GitHub ', arrow()) : null;
 
     this.root.replaceChildren();
     append(this.root, [
+      dither ? h('div', { class: 'bg', 'data-bg': true, 'aria-hidden': 'true' }) : null,
+      h('a', { class: 'skip', href: '#main' }, 'Skip to content'),
       this.secrets.length ? h('div', { class: 'du-guard', role: 'alert' }, 'This config contains what looks like a key or token, so live mode is off. Keys belong in the backend’s environment, never in the page.') : null,
-      h('header', { class: 'du-bar' }, h('div', { class: 'du-wrap' }, h('div', { class: 'du-bar__inner' },
-        h('a', { class: 'du-bar__mark', href: portfolio, 'aria-label': 'Portfolio home' }, 'hk', h('span', {}, '.')),
-        h('div', { class: 'du-bar__title' }, h('h1', {}, p.name), p.stack.length ? h('p', {}, p.stack.join(' · ')) : null),
-        h('nav', { class: 'du-bar__nav', 'aria-label': 'Project links' }, nav)))),
-      h('main', { class: 'du-wrap', id: 'main' },
-        this.warnings.length ? h('div', { class: 'du-msg du-msg--warn', style: 'margin-top:14px', role: 'status' },
+      h('header', { class: 'wrap bar' }, h('nav', { class: 'bar__inner', 'aria-label': 'Main' },
+        h('a', { class: 'bar__mark', href: home, 'aria-label': `${site.owner}, home` }, 'hk', h('span', {}, '.')),
+        h('div', { class: 'bar__links' }, site.nav.map((n) => h('a', { href: new URL(n.href, home).href }, n.label))),
+        site.cta ? h('a', { class: 'btn btn--solid btn--small bar__cta', href: new URL(site.cta.href, home).href }, site.cta.label) : null)),
+      h('main', { id: 'main', class: 'wrap' },
+        h('a', { class: 'back', href: new URL(site.back.href, home).href }, site.back.label),
+        this.warnings.length ? h('div', { class: 'du-msg du-msg--warn', style: 'margin-top:16px', role: 'status' },
           h('div', {}, h('b', {}, 'Config check: '), this.warnings.join(' '))) : null,
-        h('p', { class: 'du-notice' }, inline(p.notice || '')),
-        h('section', { class: 'du-intro' },
-          h('div', { class: 'du-label' }, intro.eyebrow || { live: 'Live demo', replay: 'Replay demo', sim: 'Interactive demo' }[this.c.modes.first] || 'Demo'),
-          h('h2', {}, p.pitch),
-          intro.text ? h('p', {}, inline(intro.text)) : null),
-        h('div', { class: 'du-main' },
-          h('aside', { class: 'du-side' },
-            h('div', { class: 'du-panel du-panel--examples' },
-              h('h3', { class: 'du-label' }, this.c.labels.examples || 'Try an example'),
-              intro.hint ? h('p', {}, inline(intro.hint)) : null,
-              exampleList),
-            how.length ? h('div', { class: 'du-panel du-panel--how' },
-              h('h3', { class: 'du-label' }, 'How it works'),
-              h('ol', { class: 'du-steps' }, how.map((s) => h('li', {}, inline(s))))) : null),
-          h('section', { class: 'du-stage', id: 'stage', 'aria-label': 'Demo' },
-            h('div', { class: 'du-stage__bar' }, this.titleEl, this.statusEl, this.metaEl,
+        h('article', { class: 'project' },
+          h('div', { class: 'project__info' },
+            h('div', { class: 'du-info-top' },
+              h('div', { class: 'du-head-row' }, h('span', { class: 'label' }, intro.eyebrow || { live: 'Live demo', replay: 'Replay demo', sim: 'Interactive demo' }[this.c.modes.first] || 'Demo'), this.statusEl),
+              h('h1', { 'data-decrypt': true }, p.name),
+              h('p', { class: 'du-pitch' }, p.pitch),
+              intro.text ? h('p', { class: 'du-intro' }, inline(intro.text)) : null,
+              h('p', { class: 'du-notice' }, inline(p.notice || '')),
+              examples.length ? h('div', { class: 'asks' },
+                h('p', { class: 'label' }, this.c.labels.examples || (examples.every((e) => e.prompt) ? 'Questions to try' : 'Try it')),
+                intro.hint ? h('p', { class: 'du-hint' }, inline(intro.hint)) : null,
+                asks) : null),
+            h('div', { class: 'du-info-more' },
+              facts.length ? h('dl', { class: 'facts' }, facts.flatMap(([k, v]) => [h('dt', {}, k), h('dd', {}, inline(v))])) : null,
+              how.length ? h('div', { class: 'du-how' }, h('p', { class: 'label', style: 'margin:0 0 10px' }, 'How it works'),
+                h('ol', {}, how.map((s) => h('li', {}, inline(s))))) : null,
+              artifacts.length ? h('div', {}, h('p', { class: 'label', style: 'margin:0 0 10px' }, 'Customer artifacts'),
+                h('ul', { class: 'artifacts' }, artifacts.map((a) => h('li', {}, h('a', { href: a.href, title: a.note || null, ...(isExternal(a.href) ? ext : {}) }, `${a.label}${isExternal(a.href) ? ' ↗' : ''}`))))) : null,
+              (sourceBtn || links.readme || links.video) ? h('div', { class: 'project__links' },
+                sourceBtn,
+                links.readme ? h('a', { class: 'btn btn--small', href: links.readme, ...ext }, 'README') : null,
+                links.video ? h('a', { class: 'btn btn--small', href: links.video, ...ext }, 'Watch the video') : null) : null)),
+          h('section', { class: 'project__try', id: 'stage', 'aria-label': 'Demo' },
+            h('div', { class: 'du-stage__bar' }, this.titleEl, this.honestEl, this.metaEl,
               h('div', { class: 'du-stage__tools' }, this.openEl, this.modesEl)),
             this.noteEl,
-            this.bodyEl)),
-        h('div', { class: 'du-after' },
-          h('section', { class: 'du-panel du-happened' }, h('h3', { class: 'du-label' }, 'What just happened'), this.happenedEl),
-          artifacts.length ? h('section', { class: 'du-panel' }, h('h3', { class: 'du-label' }, 'For engineers'),
-            h('div', { class: 'du-artifacts' }, artifacts.map((a) => {
-              const ext = isExternal(a.href);
-              return h('a', { href: a.href, target: ext ? '_blank' : null, rel: ext ? 'noopener' : null }, a.label, a.note ? h('span', {}, a.note) : null);
-            }))) : null),
-        h('footer', { class: 'du-foot' },
-          h('span', {}, 'Built by ', link('Harsh Keshruwala', portfolio), links.source ? [' · ', link('source on GitHub', links.source)] : null),
-          h('span', {}, inline(this.c.footer))))]);
+            this.bodyEl,
+            h('div', { class: 'du-happened' }, h('p', { class: 'label' }, 'What just happened'), this.happenedEl)))),
+      h('footer', { class: 'wrap foot' },
+        h('span', {}, site.owner, site.location ? ` · ${site.location}` : ''),
+        h('span', {}, inline(this.c.footer),
+          dither ? [' · Dither background ported from React Bits · ', link('notices', new URL('THIRD_PARTY_NOTICES.md', import.meta.url).href)] : null))]);
     this.bodyEl.append(this.wakeEl);
     this.setHappened(null);
 
     for (const m of this.c.modes.available) {
       const name = this.c.modes[m]?.name || MODE_NAME[m];
-      this.modesEl.append(h('button', { type: 'button', 'data-mode': m, 'aria-pressed': 'false', onclick: () => this.start(m, { user: true }) }, name));
+      this.modesEl.append(h('button', { class: 'du-btn', type: 'button', 'data-mode': m, 'aria-pressed': 'false', onclick: () => this.start(m, { user: true }) }, name));
     }
     if (this.c.modes.available.length < 2) this.modesEl.hidden = true;
+    decorate(this.root);
   }
 
   setHappened(ex) {
@@ -121,13 +130,19 @@ class DemoPage {
   note(text, tone, action) {
     if (!text) { this.noteEl.replaceChildren(); return; }
     const msg = h('div', { class: `du-msg${tone === 'warn' ? ' du-msg--warn' : ''}` }, h('span', {}, inline(text)));
-    if (action) msg.append(h('button', { class: 'du-btn du-btn--small', type: 'button', onclick: action.fn }, action.label));
+    if (action) msg.append(h('button', { class: 'du-btn', type: 'button', onclick: action.fn }, action.label));
     this.noteEl.replaceChildren(msg);
   }
 
+  // kind: live | rec | sim | wait. The pill by the title says the mode in one word, as on the
+  // portfolio; the line by the stage title carries the full honesty label.
   status(kind, text) {
-    this.statusEl.className = `du-status du-status--${kind}`;
-    this.statusEl.textContent = text;
+    const pill = { live: ['live', 'Live'], sim: ['sim', 'Simulated'], rec: ['static', 'Recorded'], wait: ['wait', text] }[kind] || ['static', text];
+    this.statusEl.className = `status status--${pill[0]}`;
+    this.statusEl.textContent = pill[1];
+    this.honestEl.className = `du-honest du-status du-status--${kind}`;
+    this.honestEl.textContent = text;
+    this.honestEl.title = text;
   }
 
   ctx(mode) {
@@ -158,7 +173,7 @@ class DemoPage {
       let action = mode === 'live' ? ACTION[this.c.modes.live.stage] : ACTION[mode];
       if (mode === 'live' && this.c.modes.live.stage === 'embed' && !ex.prompt) action = 'Show me how';
       const usable = mode !== 'replay' || ex.recording;
-      btn.querySelector('.du-ex__action').textContent = usable ? action : 'Live only';
+      btn.querySelector('.du-ask__action').textContent = usable ? action : 'Live only';
       btn.disabled = !usable;
     }
     for (const node of [...this.bodyEl.children]) if (node !== this.wakeEl) node.remove();
@@ -185,7 +200,7 @@ class DemoPage {
     this.titleEl.textContent = live.title || (live.stage === 'embed' ? 'Live demo' : 'Ask the live demo');
     this.status('live', live.badge || 'Live · no sign-in');
     if (live.limits) this.metaEl.textContent = live.limits;
-    if (live.stage === 'embed' && live.openInNewTab !== false) this.openEl.append(h('a', { class: 'du-btn du-btn--small', href: live.url, target: '_blank', rel: 'noopener' }, 'Open in a new tab ↗'));
+    if (live.stage === 'embed' && live.openInNewTab !== false) this.openEl.append(h('a', { class: 'du-btn', href: live.url, target: '_blank', rel: 'noopener' }, 'Open in a new tab ↗'));
 
     // Mount first so a sleeping host starts waking while we check on it.
     const ctx = this.ctx('live');
@@ -204,7 +219,7 @@ class DemoPage {
     this.wakeEl.replaceChildren();
     append(this.wakeEl, [h('span', { class: 'du-spinner' }), h('h4', {}, 'Waking up the live demo'),
       h('p', {}, live.wakeText || 'It sleeps when nobody is using it, so the first visit takes a little longer. It is starting now.'), time,
-      canReplay ? h('button', { class: 'du-btn du-btn--small', type: 'button', onclick: () => this.start('replay', { user: true }) }, 'Watch a recorded run instead') : null]);
+      canReplay ? h('button', { class: 'btn btn--small', type: 'button', onclick: () => this.start('replay', { user: true }) }, 'Watch a recorded run instead') : null]);
     this.wakeEl.hidden = false;
     this.status('wait', 'Starting');
     while (token === this.token) {
@@ -269,8 +284,8 @@ class DemoPage {
       append(this.wakeEl, [h('h4', {}, `${reason}.`),
         h('p', {}, 'It may be restarting or over its daily limit. The source code and README explain how it works in the meantime.'),
         h('div', { class: 'du-form__row', style: 'justify-content:center' },
-          retry ? h('button', { class: 'du-btn du-btn--small', type: 'button', onclick: retry.fn }, retry.label) : null,
-          live?.url && live.stage === 'embed' ? h('a', { class: 'du-btn du-btn--small', href: live.url, target: '_blank', rel: 'noopener' }, 'Open it directly ↗') : null)]);
+          retry ? h('button', { class: 'btn btn--small', type: 'button', onclick: retry.fn }, retry.label) : null,
+          live?.url && live.stage === 'embed' ? h('a', { class: 'btn btn--demo btn--small', href: live.url, target: '_blank', rel: 'noopener' }, 'Open it directly ↗') : null)]);
       this.wakeEl.hidden = false;
     }
   }
@@ -293,6 +308,57 @@ class DemoPage {
     }
     this.stage?.onExample(ex);
   }
+}
+
+// Inline SVG icons from fixed strings (never from config data).
+function svg(paths, stroke, viewBox = '0 0 24 24') {
+  const el = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  el.setAttribute('aria-hidden', 'true');
+  el.setAttribute('width', '14');
+  el.setAttribute('height', '14');
+  el.setAttribute('viewBox', viewBox);
+  el.setAttribute('fill', stroke ? 'none' : 'currentColor');
+  if (stroke) { el.setAttribute('stroke', 'currentColor'); el.setAttribute('stroke-width', '2'); }
+  el.innerHTML = paths;
+  return el;
+}
+
+// The portfolio's page effects: the dither background and the headline that resolves from
+// scrambled characters once (site.js), so a demo page feels like the rest of the site.
+function decorate(root) {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const bg = root.querySelector('[data-bg]');
+  if (bg && document.documentElement.dataset.scheme === 'dark' && document.createElement('canvas').getContext('webgl2')) {
+    const mount = () => window.HK?.mountDither?.(bg, {
+      waveColor: [0.05, 0.05, 0.05], backgroundColor: 'transparent', colorNum: 4, pixelSize: 2, waveSpeed: 0.03,
+      waveFrequency: 3, waveAmplitude: 0.3, mouseRadius: 0.6, mouseEffect: 'erase', clickRipple: false, intro: true,
+    });
+    if (window.HK?.mountDither) mount();
+    else document.head.append(h('script', { src: new URL('vendor/dither.js', import.meta.url).href, onload: mount }));
+  }
+  if (reduce) return;
+  const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&*+=?/<>';
+  root.querySelectorAll('[data-decrypt]').forEach((el) => {
+    const text = el.textContent;
+    el.setAttribute('aria-label', text);
+    const glyphs = [];
+    el.replaceChildren(...text.split(/(\s+)/).filter(Boolean).map((part) => {
+      if (/^\s+$/.test(part)) return document.createTextNode(part);
+      return h('span', { class: 'dc-word', 'aria-hidden': 'true' }, [...part].map((ch) => {
+        const glyph = h('span', { class: 'dc-glyph' }, ch);
+        glyphs.push({ el: glyph, ch });
+        return h('span', { class: 'dc-cell' }, h('span', { class: 'dc-ghost' }, ch), glyph);
+      }));
+    }));
+    const startAt = performance.now();
+    const step = (now) => {
+      const done = Math.floor(glyphs.length * Math.min(1, (now - startAt) / 1100));
+      glyphs.forEach((g, i) => { g.el.textContent = i < done ? g.ch : GLYPHS[Math.floor(Math.random() * GLYPHS.length)]; });
+      if (done < glyphs.length) requestAnimationFrame(step);
+      else { el.textContent = text; el.removeAttribute('aria-label'); }
+    };
+    requestAnimationFrame(step);
+  });
 }
 
 function applyLook(config) {

@@ -2,10 +2,10 @@
   "$schema": "../../demo.config.schema.json",
   "version": 1,
   "look": "bw",
-  "appearance": "auto",
   "project": {
     "name": "KPI Variance Explainer",
     "pitch": "Ask why a business number moved and get an answer that shows its working, from governed SQL instead of guesses.",
+    "proves": "Shipping a governed AI agent a customer can trust",
     "stack": [
       "Databricks",
       "SQL functions",
