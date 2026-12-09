@@ -1,0 +1,14 @@
+{
+  "id": "first",
+  "title": "The happy path",
+  "source": "synthetic",
+  "recorded_at": null,
+  "model": null,
+  "steps": [
+    { "t_ms": 0, "type": "event", "label": "Request received", "payload": { "text": "Replace this file with a real run: `python3 demo-ui/tools/record.py` records API demos, or write the steps by hand from a real session." } },
+    { "t_ms": 900, "type": "tool_call", "label": "example_tool", "payload": { "argument": "value" } },
+    { "t_ms": 1800, "type": "tool_result", "label": "example_tool", "payload": { "text": "What the tool returned." } },
+    { "t_ms": 3000, "type": "message", "label": "Assistant", "payload": { "text": "The answer the visitor would see." } }
+  ],
+  "outcome": { "summary": "What happened in one line" }
+}

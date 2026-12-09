@@ -1,5 +1,9 @@
 # kit/demo · the shared demo frame (kit-demo v1.0.0)
 
+> New demos: use [`kit/demo-ui`](../demo-ui/README.md), which builds the whole page from one
+> `demo.config.json` (live, recorded and simulation modes with automatic fallback). This
+> hand-written frame stays for demos that already use it.
+
 Every project demo page uses this so it reads as part of the portfolio: the same
 tokens, bar, honesty notice, panels, example prompts, stage and footer as the
 "Mono" site. Gradio apps (Hugging Face Spaces) use `kit/gradio/hk_theme.py`.

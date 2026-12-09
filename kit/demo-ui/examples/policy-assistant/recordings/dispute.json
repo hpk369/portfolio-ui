@@ -1,0 +1,73 @@
+{
+  "id": "dispute",
+  "title": "A process question",
+  "source": "synthetic",
+  "recorded_at": null,
+  "model": null,
+  "steps": [
+    {
+      "t_ms": 0,
+      "type": "message",
+      "label": "Visitor",
+      "payload": {
+        "text": "How long does a customer have to dispute a card transaction?"
+      }
+    },
+    {
+      "t_ms": 900,
+      "type": "tool_call",
+      "label": "retrieve",
+      "payload": {
+        "top_k": 5
+      }
+    },
+    {
+      "t_ms": 1900,
+      "type": "tool_result",
+      "label": "retrieve",
+      "payload": {
+        "text": "2 passages above the threshold."
+      }
+    },
+    {
+      "t_ms": 2800,
+      "type": "tool_call",
+      "label": "answer_from_sources",
+      "payload": {
+        "sources": 2
+      }
+    }
+  ],
+  "outcome": {
+    "summary": "Answered from 2 sources"
+  },
+  "request": {
+    "question": "How long does a customer have to dispute a card transaction?"
+  },
+  "response": {
+    "verdict": "Answered",
+    "answer": "A customer has **60 days** from the statement date to dispute a card transaction.\n\n- Open the dispute in the card system and record the reason code.\n- Issue a provisional credit within 10 business days.",
+    "sources": [
+      {
+        "title": "Card Disputes Policy",
+        "section": "§2.1 Time limits",
+        "snippet": "Cardholders may dispute a transaction within 60 days of the statement date on which it first appeared."
+      },
+      {
+        "title": "Card Disputes Procedure",
+        "section": "§3 Provisional credit",
+        "snippet": "A provisional credit is issued within 10 business days of a complete dispute."
+      }
+    ],
+    "metrics": [
+      {
+        "label": "retrieval score",
+        "value": 0.81
+      },
+      {
+        "label": "sources used",
+        "value": 2
+      }
+    ]
+  }
+}

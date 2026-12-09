@@ -1,0 +1,45 @@
+{
+  "id": "clean",
+  "title": "A clean run",
+  "source": "synthetic",
+  "recorded_at": null,
+  "model": null,
+  "steps": [
+    {
+      "t_ms": 0,
+      "type": "event",
+      "label": "Pipeline event received",
+      "payload": {
+        "text": "orders_daily finished"
+      }
+    },
+    {
+      "t_ms": 900,
+      "type": "tool_call",
+      "label": "run_checks",
+      "payload": {
+        "checks": "row count, schema, null rates, freshness"
+      }
+    },
+    {
+      "t_ms": 1900,
+      "type": "tool_result",
+      "label": "run_checks",
+      "payload": {
+        "text": "All 4 checks inside their usual ranges."
+      }
+    },
+    {
+      "t_ms": 2700,
+      "type": "message",
+      "label": "Logged",
+      "payload": {
+        "text": "No action needed. Run logged for the weekly report."
+      }
+    }
+  ],
+  "outcome": {
+    "summary": "No alert sent",
+    "severity": "none"
+  }
+}

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" data-look="bw" data-scheme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>demo-ui · examples</title>
+<meta name="color-scheme" content="dark light">
+<link rel="stylesheet" href="../demo-ui.css">
+<style>
+  .g-head { padding: 48px 0 24px; }
+  .g-head h1 { margin: 8px 0 0; font-size: clamp(28px, 4vw, 44px); letter-spacing: -0.03em; font-weight: 600; }
+  .g-head p { max-width: 64ch; color: var(--du-ink-2); }
+  .g-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; padding-bottom: 48px; }
+  .g-card { display: grid; gap: 10px; align-content: start; }
+  .g-card h2 { margin: 0; font-size: 17px; font-weight: 600; }
+  .g-card p { margin: 0; }
+  .g-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+</style>
+</head>
+<body class="du">
+<main class="du-wrap">
+  <header class="g-head">
+    <div class="du-label">demo-ui · examples</div>
+    <h1>One page, configured per demo</h1>
+    <p>Each card below is the same package driven by a different <code>demo.config.json</code>. Open one, switch the look, or add <code>&amp;mode=replay</code> to see the fallback a visitor gets when the live backend is down.</p>
+  </header>
+  <section class="g-grid" id="grid"></section>
+</main>
+<script type="module">
+  const DEMOS = [
+    ['etl-triage', 'Present · replay', 'Recorded tool calls with a step list, speed control and outcome.'],
+    ['northlake', 'Present · live embed', 'A Copilot Studio chat in a frame, prompts to copy, recorded fallback.'],
+    ['kpi-variance', 'Present · Hugging Face Space', 'Waits for a sleeping Space to wake, with a timer and a way out.'],
+    ['banking', 'Present · in-browser simulation', 'A custom module: a synthetic payment stream and explained alerts.'],
+    ['cinematch', 'Present · its own page', 'Wraps an existing static demo without changing it.'],
+    ['policy-assistant', 'Future · API + recordings', 'A form sent to your backend, answers drawn as cited blocks.'],
+  ];
+  const grid = document.getElementById('grid');
+  for (const [slug, kind, text] of DEMOS) {
+    const cfg = await (await fetch(`${slug}/demo.config.json`)).json();
+    const url = (q = '') => `../preview.html?config=examples/${slug}/demo.config.json${q}`;
+    const card = document.createElement('article');
+    card.className = 'du-panel g-card';
+    const h2 = Object.assign(document.createElement('h2'), { textContent: cfg.project.name });
+    const tag = Object.assign(document.createElement('span'), { className: 'du-tag', textContent: kind });
+    const p = Object.assign(document.createElement('p'), { textContent: text });
+    const row = document.createElement('div');
+    row.className = 'g-row';
+    for (const [label, q, cls] of [['Open', '', 'du-btn du-btn--solid du-btn--small'], ['Mono look', '&look=mono', 'du-btn du-btn--small'], ['Light', '&appearance=light', 'du-btn du-btn--small'], ['Fallback', '&mode=replay', 'du-btn du-btn--small']]) {
+      if (q === '&mode=replay' && !cfg.examples.some((e) => e.recording)) continue;
+      row.append(Object.assign(document.createElement('a'), { className: cls, href: url(q), textContent: label }));
+    }
+    card.append(tag, h2, p, row);
+    grid.append(card);
+  }
+</script>
+</body>
+</html>

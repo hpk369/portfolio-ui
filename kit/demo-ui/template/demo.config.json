@@ -1,0 +1,70 @@
+{
+  "$schema": "demo-ui/demo.config.schema.json",
+  "version": 1,
+  "look": "bw",
+  "appearance": "auto",
+  "project": {
+    "name": "Project name",
+    "pitch": "One plain-English sentence: what problem this solves, for whom.",
+    "stack": ["Python", "FastAPI", "Claude API"],
+    "notice": "**Example Co. is fictional.** All data in this demo is synthetic.",
+    "links": {
+      "readme": "https://github.com/hpk369/REPLACE_REPO#readme",
+      "source": "https://github.com/hpk369/REPLACE_REPO",
+      "video": null,
+      "portfolio": "https://portfolio.inkandinfra.com/"
+    }
+  },
+  "intro": {
+    "eyebrow": "Live demo",
+    "text": "Pick an example on the left. It runs in about a minute, with no sign-up.",
+    "hint": "Each one shows a different part of the system."
+  },
+  "modes": {
+    "default": "live",
+    "live": {
+      "stage": "embed",
+      "url": "REPLACE_WITH_THE_LIVE_APP_URL",
+      "title": "Chat with the agent",
+      "limits": "Limited to 50 requests a day",
+      "health": { "type": "hf-space", "space": "hpk369/REPLACE_SPACE_NAME" }
+    },
+    "replay": { "title": "Recorded run" }
+  },
+  "examples": [
+    {
+      "id": "first",
+      "label": "The happy path",
+      "prompt": "The exact prompt a visitor would type",
+      "expect": "What they should see",
+      "recording": "recordings/first.json",
+      "explain": [
+        "What the system received, in one sentence.",
+        "What it did with it (the interesting part), in one sentence.",
+        "What came out and why that matters to a customer, in one sentence."
+      ]
+    },
+    {
+      "id": "edge",
+      "label": "An edge case it handles",
+      "prompt": "A prompt that shows a guardrail or a tricky input",
+      "expect": "Refuses politely",
+      "kind": "break"
+    }
+  ],
+  "how": [
+    "**Step one** in plain words.",
+    "**Step two**: where the language model is and isn't used.",
+    "**Step three**: what gets logged or checked."
+  ],
+  "happened": [
+    "Pick an example and this panel explains what the demo just did, in three plain sentences."
+  ],
+  "artifacts": [
+    { "label": "Architecture", "href": "https://github.com/hpk369/REPLACE_REPO#architecture", "note": "Diagram and data flow" },
+    { "label": "Quickstart", "href": "https://github.com/hpk369/REPLACE_REPO#quickstart", "note": "Run it locally" },
+    { "label": "Troubleshooting", "href": "https://github.com/hpk369/REPLACE_REPO#troubleshooting", "note": "Errors, causes, fixes" },
+    { "label": "Known limitations", "href": "https://github.com/hpk369/REPLACE_REPO#known-limitations", "note": "What it doesn't do" }
+  ],
+  "footer": "Example Co. is fictional and all data is synthetic."
+}

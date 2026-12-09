@@ -1,0 +1,70 @@
+{
+  "id": "null-spike",
+  "title": "Null spike in customer emails",
+  "source": "synthetic",
+  "recorded_at": null,
+  "model": null,
+  "steps": [
+    {
+      "t_ms": 0,
+      "type": "event",
+      "label": "Data quality check flagged",
+      "payload": {
+        "text": "customers.email null rate is outside its usual range"
+      }
+    },
+    {
+      "t_ms": 1000,
+      "type": "tool_call",
+      "label": "column_profiler",
+      "payload": {
+        "table": "customers",
+        "column": "email"
+      }
+    },
+    {
+      "t_ms": 2000,
+      "type": "tool_result",
+      "label": "column_profiler",
+      "payload": {
+        "text": "Null rate 41% today against about 2% over the last 7 days."
+      }
+    },
+    {
+      "t_ms": 2900,
+      "type": "tool_call",
+      "label": "source_trace",
+      "payload": {
+        "column": "customers.email"
+      }
+    },
+    {
+      "t_ms": 3800,
+      "type": "tool_result",
+      "label": "source_trace",
+      "payload": {
+        "text": "All the empty values came from one partner file, `crm_export_b.csv`."
+      }
+    },
+    {
+      "t_ms": 4700,
+      "type": "alert",
+      "label": "Severity: P2",
+      "payload": {
+        "text": "Data is incomplete, but no report fails today."
+      }
+    },
+    {
+      "t_ms": 5600,
+      "type": "message",
+      "label": "Ticket opened",
+      "payload": {
+        "text": "P2 · customers.email: partner file crm_export_b.csv arrived without emails. Ask the partner to resend; the next load will backfill."
+      }
+    }
+  ],
+  "outcome": {
+    "summary": "P2 ticket opened, nobody paged",
+    "severity": "P2"
+  }
+}

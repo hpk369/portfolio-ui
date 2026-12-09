@@ -1,0 +1,100 @@
+{
+  "$schema": "../../demo.config.schema.json",
+  "version": 1,
+  "look": "bw",
+  "appearance": "auto",
+  "project": {
+    "name": "ETL Triage Agent",
+    "pitch": "When a data pipeline breaks, this agent works out what broke and how serious it is, then alerts the right person with a suggested fix.",
+    "stack": [
+      "Python",
+      "Claude tool use",
+      "Kafka",
+      "Slack"
+    ],
+    "notice": "**The pipelines and company are fictional.** These runs are synthetic examples of the agent's tool calls until real recordings replace them.",
+    "links": {
+      "readme": "https://github.com/hpk369/ai-qa-agent#readme",
+      "source": "https://github.com/hpk369/ai-qa-agent",
+      "portfolio": "https://portfolio.inkandinfra.com/"
+    }
+  },
+  "intro": {
+    "eyebrow": "Replay demo",
+    "text": "Each example replays one triage run step by step: the event, every tool the agent called, and the alert it sent."
+  },
+  "modes": {
+    "default": "replay",
+    "replay": {
+      "title": "Triage run",
+      "speed": 1
+    }
+  },
+  "examples": [
+    {
+      "id": "schema-drift",
+      "label": "Schema drift in the orders pipeline",
+      "expect": "P1 · on-call paged",
+      "recording": "recordings/schema-drift.json",
+      "explain": [
+        "A nightly load failed after an upstream team renamed a column.",
+        "The agent compared the schemas, found the breaking change and checked how many reports read that column.",
+        "Because finance reports depend on it, it opened a P1 and paged the data on-call with a suggested fix."
+      ]
+    },
+    {
+      "id": "null-spike",
+      "label": "Null spike in customer emails",
+      "expect": "P2 · ticket opened",
+      "recording": "recordings/null-spike.json",
+      "explain": [
+        "Row counts were normal but one field suddenly went mostly empty.",
+        "The agent profiled the column against last week's baseline and traced it to one source file.",
+        "Nothing downstream breaks today, so it opened a P2 ticket instead of paging anyone."
+      ]
+    },
+    {
+      "id": "clean",
+      "label": "A clean run (no alert)",
+      "expect": "No action",
+      "recording": "recordings/clean.json",
+      "explain": [
+        "A normal nightly load arrived.",
+        "Every check passed within its usual range.",
+        "The agent logged the run and stayed quiet: no alert fatigue."
+      ]
+    }
+  ],
+  "how": [
+    "**A pipeline event arrives** from the scheduler or Kafka.",
+    "**The agent calls tools** to compare schemas, profile columns and check lineage. The model decides which checks to run; the checks themselves are plain code.",
+    "**Severity comes from rules**, not the model: what broke and who depends on it.",
+    "**The alert goes to Slack** with a runbook link and Approve, Reject or Escalate."
+  ],
+  "happened": [
+    "Pick a failure on the left to replay how the agent triaged it."
+  ],
+  "artifacts": [
+    {
+      "label": "Architecture",
+      "href": "https://github.com/hpk369/ai-qa-agent#architecture",
+      "note": "Diagram and data flow"
+    },
+    {
+      "label": "Quickstart",
+      "href": "https://github.com/hpk369/ai-qa-agent#quickstart",
+      "note": "Run it locally"
+    },
+    {
+      "label": "Troubleshooting",
+      "href": "https://github.com/hpk369/ai-qa-agent#troubleshooting",
+      "note": "Errors, causes, fixes"
+    },
+    {
+      "label": "Known limitations",
+      "href": "https://github.com/hpk369/ai-qa-agent#known-limitations",
+      "note": "What it doesn't do"
+    }
+  ],
+  "footer": "Fictional pipelines and synthetic data."
+}

@@ -5,6 +5,7 @@ Harsh Keshruwala's portfolio site ("Mono" direction, formerly "Ember") and the s
 **Live site:** https://hpk369.github.io/portfolio-ui/ (GitHub Pages, served from `main`; the root page forwards to `site/`)
 
 - **`kit/`**: shared, versioned CSS, JS, fonts, and vendored libraries. Project demos load a pinned tag (`kit-vX.Y.Z`), never "latest".
+  **`kit/demo-ui/`** builds a whole demo page from one `demo.config.json`: [how to use it](kit/demo-ui/README.md), [examples](kit/demo-ui/examples/index.html).
 - **`site/`**: the portfolio itself: plain HTML, CSS, and ES modules, with no build step. It runs on GitHub Pages.
 - **`CLAUDE.md`**: rules for working on the portfolio and its demos.
 - **`docs/`**: [`ui-spec.md`](docs/ui-spec.md) (the build spec) and [`decisions.md`](docs/decisions.md) (choices made along the way).

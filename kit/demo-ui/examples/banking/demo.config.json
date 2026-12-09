@@ -1,0 +1,107 @@
+{
+  "$schema": "../../demo.config.schema.json",
+  "version": 1,
+  "look": "bw",
+  "appearance": "auto",
+  "project": {
+    "name": "Banking Transaction Platform",
+    "pitch": "A bank's payment system that flags suspicious transactions as they happen, and explains each alert in one sentence.",
+    "stack": [
+      "Kafka",
+      "Spark Structured Streaming",
+      "PostgreSQL",
+      "Python"
+    ],
+    "notice": "**Accounts and payments are synthetic.** The stream below is generated in your browser by the same rules the platform uses.",
+    "links": {
+      "readme": "https://github.com/hpk369/bank-platform#readme",
+      "source": "https://github.com/hpk369/bank-platform",
+      "portfolio": "https://portfolio.inkandinfra.com/"
+    }
+  },
+  "intro": {
+    "text": "Watch the stream, then inject a suspicious pattern and click **Explain** on the alert it raises."
+  },
+  "modes": {
+    "default": "live",
+    "live": {
+      "stage": "custom",
+      "module": "live.js",
+      "url": "REPLACE_WITH_wss://your-backend/stream",
+      "title": "Live stream"
+    },
+    "sim": {
+      "module": "sim.js",
+      "title": "Payment stream",
+      "name": "Simulation",
+      "label": "Simulation · synthetic stream in your browser",
+      "options": {
+        "tickMs": 450
+      }
+    }
+  },
+  "examples": [
+    {
+      "id": "watch",
+      "label": "Watch normal traffic",
+      "scenario": "reset",
+      "expect": "Few or no alerts",
+      "explain": [
+        "Synthetic card payments arrive a few times a second.",
+        "Each one is checked against three rules as it arrives.",
+        "Normal traffic rarely trips them, which is the point."
+      ]
+    },
+    {
+      "id": "burst",
+      "label": "Card-testing burst",
+      "scenario": "burst",
+      "expect": "Velocity alert",
+      "explain": [
+        "Six small payments hit one account within seconds, a common card-testing pattern.",
+        "The velocity rule counts payments per account in a sliding window.",
+        "The fifth one tripped it, and the alert says exactly why."
+      ]
+    },
+    {
+      "id": "abroad",
+      "label": "Large payment from a new country",
+      "scenario": "abroad",
+      "expect": "Two rules fire",
+      "explain": [
+        "One payment came in at many times the account's usual amount, from a country it has never used.",
+        "Two rules fired independently: amount and new country.",
+        "The alert lists both, so an analyst knows what to check first."
+      ]
+    }
+  ],
+  "how": [
+    "**Payments stream through Kafka** into a Spark job.",
+    "**Rules check each payment** as it arrives: unusual amount, velocity, new country.",
+    "**Alerts explain themselves** in one sentence, naming the rule that fired.",
+    "**The platform keeps running** when a consumer lags or a record is malformed."
+  ],
+  "artifacts": [
+    {
+      "label": "Architecture",
+      "href": "https://github.com/hpk369/bank-platform#architecture",
+      "note": "Diagram and data flow"
+    },
+    {
+      "label": "Quickstart",
+      "href": "https://github.com/hpk369/bank-platform#quickstart",
+      "note": "Run it locally"
+    },
+    {
+      "label": "Troubleshooting",
+      "href": "https://github.com/hpk369/bank-platform#troubleshooting",
+      "note": "Errors, causes, fixes"
+    },
+    {
+      "label": "Known limitations",
+      "href": "https://github.com/hpk369/bank-platform#known-limitations",
+      "note": "What it doesn't do"
+    }
+  ],
+  "footer": "Synthetic accounts and payments."
+}

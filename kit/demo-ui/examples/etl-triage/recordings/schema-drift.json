@@ -1,0 +1,73 @@
+{
+  "id": "schema-drift",
+  "title": "Schema drift in the orders pipeline",
+  "source": "synthetic",
+  "recorded_at": null,
+  "model": null,
+  "steps": [
+    {
+      "t_ms": 0,
+      "type": "event",
+      "label": "Pipeline event received",
+      "payload": {
+        "text": "orders_daily failed at the load step",
+        "pipeline": "orders_daily",
+        "run": "2026-10-20 02:00"
+      }
+    },
+    {
+      "t_ms": 1100,
+      "type": "tool_call",
+      "label": "schema_comparator",
+      "payload": {
+        "table": "orders",
+        "against": "last_good_run"
+      }
+    },
+    {
+      "t_ms": 2100,
+      "type": "tool_result",
+      "label": "schema_comparator",
+      "payload": {
+        "text": "Column `customer_id` was renamed to `cust_id` upstream.",
+        "breaking": true
+      }
+    },
+    {
+      "t_ms": 3000,
+      "type": "tool_call",
+      "label": "lineage_lookup",
+      "payload": {
+        "column": "orders.customer_id"
+      }
+    },
+    {
+      "t_ms": 3900,
+      "type": "tool_result",
+      "label": "lineage_lookup",
+      "payload": {
+        "text": "4 dashboards and the monthly revenue report read this column."
+      }
+    },
+    {
+      "t_ms": 4800,
+      "type": "alert",
+      "label": "Severity: P1",
+      "payload": {
+        "text": "Breaking change on a column finance reports depend on."
+      }
+    },
+    {
+      "t_ms": 5800,
+      "type": "message",
+      "label": "Slack alert to #data-oncall",
+      "payload": {
+        "text": "P1 · orders_daily: upstream renamed `customer_id` to `cust_id`. Suggested fix: map the new name in the staging view, then re-run the load. Runbook: RB-014."
+      }
+    }
+  ],
+  "outcome": {
+    "summary": "P1 incident opened and the data on-call paged",
+    "severity": "P1"
+  }
+}
