@@ -1,17 +1,17 @@
-// A synthetic payment stream with the platform's three fraud rules, run in the browser.
+// A synthetic payment stream checked with the platform's two fraud rules, run in the browser.
+// The rules and thresholds match src/fraud_detector.py and src/config.py:
+//   HIGH_AMOUNT  amount over $5,000
+//   VELOCITY     5 or more earlier payments from the same account within 300 seconds
 // demo-ui calls mount(element, ctx); examples call onExample({ scenario }).
 // Everything is generated from a fixed seed, so the stream is the same on every visit.
 
-const ACCOUNTS = Array.from({ length: 10 }, (_, i) => ({
-  id: `AC-${1001 + i}`,
-  avg: [42, 65, 18, 120, 75, 30, 210, 55, 90, 26][i],
-  home: i % 3 === 0 ? ['CA', 'US'] : ['CA'],
-}));
+const HIGH_AMOUNT = 5000;
+const VELOCITY_COUNT = 5;
+const VELOCITY_WINDOW = 300;
 const MERCHANTS = ['Grocer', 'Transit', 'Coffee', 'Pharmacy', 'Fuel', 'Bookshop', 'Streaming', 'Hardware'];
 const RULES = {
-  amount: { id: 'R1', name: 'Unusual amount', why: (tx, acc) => `${money(tx.amount)} is about ${Math.round(tx.amount / acc.avg)}× this account's usual payment of ${money(acc.avg)}.` },
-  velocity: { id: 'R2', name: 'Velocity', why: (tx, acc, n) => `${n} payments from ${acc.id} in under 20 seconds, a common card-testing pattern.` },
-  country: { id: 'R3', name: 'New country', why: (tx, acc) => `First payment from ${tx.country} for an account that only pays in ${acc.home.join(' and ')}.` },
+  amount: { id: 'HIGH_AMOUNT', name: 'High amount', why: (tx) => `${money(tx.amount)} is over the $5,000 threshold, so the amount rule flagged it (severity high).` },
+  velocity: { id: 'VELOCITY', name: 'Velocity', why: (tx, acc, n) => `${acc.id} had ${n} payments in the 5 minutes before this one, and the rule allows at most ${VELOCITY_COUNT - 1} (severity medium).` },
 };
 
 function rng(seed) { return () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; }; }
@@ -21,6 +21,7 @@ export function mount(el, ctx) {
   const { h } = ctx;
   const opts = ctx.config.modes.sim.options || {};
   const rand = rng(opts.seed || 7);
+  const ACCOUNTS = Array.from({ length: 200 }, (_, i) => ({ id: `AC-${1001 + i}`, avg: Math.round(15 + rand() * 260) }));
   let clock = 0;
   let seq = 0;
   let speed = 1;
@@ -43,25 +44,23 @@ export function mount(el, ctx) {
     h('div', { class: 'du-metrics' }, metric(m.processed, 'payments checked'), metric(m.flagged, 'alerts raised'), metric(m.rate, 'flagged')),
     h('div', {}, h('div', { class: 'du-label du-block-label' }, 'Latest payments'),
       h('div', { class: 'du-table-wrap' }, h('table', { class: 'du-table' },
-        h('thead', {}, h('tr', {}, ['Time', 'Account', 'Merchant', 'Country', 'Amount', 'Status'].map((t) => h('th', { scope: 'col' }, t)))), rows))),
+        h('thead', {}, h('tr', {}, ['Time', 'Account', 'Merchant', 'Amount', 'Status'].map((t) => h('th', { scope: 'col' }, t)))), rows))),
     h('div', {}, h('div', { class: 'du-label du-block-label' }, 'Alerts'), empty, alerts)));
 
   function payment(over = {}) {
     const acc = over.account ? ACCOUNTS.find((a) => a.id === over.account) : ACCOUNTS[Math.floor(rand() * ACCOUNTS.length)];
     const amount = Math.max(2, Math.round(acc.avg * (0.4 + rand() * 1.3) * 100) / 100);
-    return { id: `TX-${String(++seq).padStart(5, '0')}`, account: acc.id, merchant: MERCHANTS[Math.floor(rand() * MERCHANTS.length)], country: acc.home[0], amount, ...over };
+    return { id: `TX-${String(++seq).padStart(5, '0')}`, account: acc.id, merchant: MERCHANTS[Math.floor(rand() * MERCHANTS.length)], amount, ...over };
   }
 
   function check(tx) {
     const acc = ACCOUNTS.find((a) => a.id === tx.account);
     const hits = [];
-    if (tx.amount > acc.avg * 4) hits.push(RULES.amount.id);
-    const win = recent.get(acc.id).filter((t) => clock - t < 20);
-    win.push(clock);
-    recent.set(acc.id, win);
-    if (win.length >= 5) hits.push(RULES.velocity.id);
-    if (!acc.home.includes(tx.country)) hits.push(RULES.country.id);
-    return { acc, hits, n: win.length };
+    if (tx.amount > HIGH_AMOUNT) hits.push(RULES.amount.id);
+    const earlier = recent.get(acc.id).filter((t) => clock - t <= VELOCITY_WINDOW);
+    if (earlier.length >= VELOCITY_COUNT) hits.push(RULES.velocity.id);
+    recent.set(acc.id, [...earlier, clock]);
+    return { acc, hits, n: earlier.length };
   }
 
   function step() {
@@ -70,7 +69,7 @@ export function mount(el, ctx) {
     const { acc, hits, n } = check(tx);
     stats.processed += 1;
     const time = `${String(Math.floor(clock / 60) % 60).padStart(2, '0')}:${String(Math.floor(clock % 60)).padStart(2, '0')}`;
-    rows.prepend(h('tr', {}, [time, tx.account, tx.merchant, tx.country, money(tx.amount)].map((v) => h('td', {}, v)),
+    rows.prepend(h('tr', {}, [time, tx.account, tx.merchant, money(tx.amount)].map((v) => h('td', {}, v)),
       h('td', {}, hits.length ? h('span', { class: 'du-badge', 'data-tone': 'bad' }, 'Flagged') : 'OK')));
     while (rows.children.length > 8) rows.lastChild.remove();
     if (hits.length) raise(tx, acc, hits, n, time);
@@ -83,7 +82,7 @@ export function mount(el, ctx) {
     stats.flagged += 1;
     empty.hidden = true;
     const rules = Object.values(RULES).filter((r) => hits.includes(r.id));
-    const why = h('span', { hidden: true }, rules.map((r) => `${r.id} ${r.name}: ${r.why(tx, acc, n)}`).join(' '));
+    const why = h('span', { hidden: true }, rules.map((r) => `${r.id}: ${r.why(tx, acc, n)}`).join(' '));
     const btn = h('button', { class: 'du-btn', type: 'button', style: 'justify-self:start;margin-top:6px', onclick: () => { why.hidden = !why.hidden; btn.textContent = why.hidden ? 'Explain' : 'Hide'; } }, 'Explain');
     alerts.prepend(h('li', {},
       h('b', {}, `${time} · ${tx.id} · ${acc.id} · ${money(tx.amount)} · ${rules.map((r) => r.name).join(' + ')}`), why, btn));
@@ -100,12 +99,12 @@ export function mount(el, ctx) {
       if (!running) toggle();
       if (ex.scenario === 'reset') { queue.length = 0; ctx.note('Normal traffic. Alerts should be rare.'); }
       if (ex.scenario === 'burst') {
-        for (let i = 0; i < 6; i += 1) queue.push(payment({ account: 'AC-1003', merchant: 'Online store', amount: 1 + i * 0.25, injected: i === 4 }));
+        for (let i = 0; i < 6; i += 1) queue.push(payment({ account: 'AC-1003', merchant: 'Online store', amount: 1 + i * 0.25, injected: i === 5 }));
         ctx.note('Injected six tiny payments on AC-1003. Watch the velocity rule.');
       }
-      if (ex.scenario === 'abroad') {
-        queue.push(payment({ account: 'AC-1002', merchant: 'Electronics', country: 'BR', amount: 1890, injected: true }));
-        ctx.note('Injected one large payment from Brazil on AC-1002.');
+      if (ex.scenario === 'large') {
+        queue.push(payment({ account: 'AC-1002', merchant: 'Electronics', amount: 8450, injected: true }));
+        ctx.note('Injected one $8,450 payment on AC-1002.');
       }
     },
     destroy() { clearInterval(timer); },
