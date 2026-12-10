@@ -7,8 +7,12 @@ demo-ui is the page around a demo, built from the black-and-white portfolio's ow
 - the "Questions to try" cards, the Proves and Built with facts, and the customer artifact pills
 - the Source on GitHub button, the dithered background and the footer
 
-The demo itself sits where the project page shows its art: in the dark panel on the right, with
-"What just happened" under it.
+**Layouts.** The default, `focus` (since 1.2), gives the demo most of the screen: a slim header
+(back link, status, title, pitch, **How it works** and **Source** buttons), a one-line notice, the
+examples in a narrow rail on the left with "What just happened" under them, and the demo filling the
+rest of the window. On a phone the examples become a row you swipe and the demo starts right below.
+How it works, facts and customer artifacts are left to the project's blog post (`links.blog`) and
+GitHub. `"layout": "detailed"` brings back the 1.1 card with every section on the page.
 
 A demo doesn't write any HTML. It writes one `demo.config.json`, and the package builds the
 page from it. The portfolio elements mirror `preview-bw/assets/css/site.css` on the
@@ -81,9 +85,9 @@ starter config points to with `$schema`.
 | `pitch` | One plain-English sentence under it. The recruiter reads this first. |
 | `proves` | The customer-facing skill this demo proves: the portfolio's **Proves** fact. |
 | `stack` | The **Built with** fact. |
-| `facts` | Extra fact rows: `[{label, value}]`. |
+| `facts` | Extra fact rows: `[{label, value}]`. Detailed layout only. |
 | `notice` | The honesty line: what is fictional, synthetic, simulated or recorded. `**bold**` works. |
-| `links` | `readme`, `source`, `video`, `portfolio`. |
+| `links` | `blog` (the How it works post), `readme`, `source`, `video`, `portfolio`. |
 | `nav` | Extra links for the bar. |
 
 **`intro`**
@@ -114,10 +118,11 @@ These are the 2–3 one-click **Try it** examples. Each one has:
 
 | Field | What it's for |
 | --- | --- |
-| `how` | "How it works" steps. `**bold**` the first words. |
+| `how` | "How it works" steps. `**bold**` the first words. Detailed layout only. |
 | `happened` | Default "What just happened" text before an example is picked. |
-| `artifacts` | Customer artifacts: Architecture, Quickstart, Troubleshooting and Known limitations. `check_config.py` warns if one is missing. |
+| `artifacts` | Customer artifacts: Architecture, Quickstart, Troubleshooting and Known limitations. Detailed layout only; `check_config.py` warns if one is missing. |
 | `footer` | The footer line. Defaults to the notice. |
+| `layout` | `"focus"` (default: the demo gets the room) or `"detailed"` (every section on the page). |
 | `look` | `"bw"` (default) or `"mono"`. |
 | `appearance` | `"dark"` (default), `"light"` or `"auto"`. |
 | `background` | `"dither"` (default) or `"none"`. |
