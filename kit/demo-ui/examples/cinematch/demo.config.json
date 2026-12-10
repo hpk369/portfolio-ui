@@ -1,0 +1,80 @@
+{
+  "$schema": "../../demo.config.schema.json",
+  "version": 1,
+  "look": "bw",
+  "project": {
+    "name": "CineMatch",
+    "pitch": "Movie recommendations three ways (by content, by similar viewers, and both), side by side so you can see why each one picks what it does.",
+    "stack": [
+      "Hadoop",
+      "MapReduce",
+      "Python",
+      "JavaScript"
+    ],
+    "notice": "**Ratings come from the public MovieLens dataset.** The recommender runs in your browser on a precomputed slice of it.",
+    "links": {
+      "readme": "https://github.com/hpk369/CineMatch#readme",
+      "source": "https://github.com/hpk369/CineMatch",
+      "portfolio": "https://portfolio.inkandinfra.com/"
+    }
+  },
+  "intro": {
+    "text": "Pick a viewer, then switch between the three methods."
+  },
+  "modes": {
+    "default": "live",
+    "live": {
+      "stage": "embed",
+      "url": "https://hpk369.github.io/CineMatch/",
+      "title": "CineMatch",
+      "badge": "Live · runs in your browser"
+    }
+  },
+  "examples": [
+    {
+      "id": "u42",
+      "label": "User 42, all three methods",
+      "note": "In the demo below, click **User 42**, then switch between Content-Based, Collaborative and Hybrid.",
+      "expect": "Three different lists",
+      "explain": [
+        "Content-based looks only at the genres of films this viewer rated highly.",
+        "Collaborative finds viewers with similar ratings and borrows their favourites.",
+        "Hybrid blends the two, which usually fixes the blind spots of each."
+      ]
+    },
+    {
+      "id": "random",
+      "label": "A random viewer",
+      "note": "Click **Random** in the demo below to pick any of the viewers.",
+      "expect": "Different taste, different picks"
+    }
+  ],
+  "how": [
+    "**MapReduce jobs** count ratings and genre profiles.",
+    "**Similarity scores** are precomputed and shipped as JSON.",
+    "**The browser** ranks films for the chosen viewer and method."
+  ],
+  "artifacts": [
+    {
+      "label": "Architecture",
+      "href": "https://github.com/hpk369/CineMatch#architecture",
+      "note": "Diagram and data flow"
+    },
+    {
+      "label": "Quickstart",
+      "href": "https://github.com/hpk369/CineMatch#quickstart",
+      "note": "Run it locally"
+    },
+    {
+      "label": "Troubleshooting",
+      "href": "https://github.com/hpk369/CineMatch#troubleshooting",
+      "note": "Errors, causes, fixes"
+    },
+    {
+      "label": "Known limitations",
+      "href": "https://github.com/hpk369/CineMatch#known-limitations",
+      "note": "What it doesn't do"
+    }
+  ],
+  "footer": "MovieLens data, used under its research licence."
+}

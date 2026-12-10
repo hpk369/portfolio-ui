@@ -1,0 +1,68 @@
+{
+  "id": "wire-fee",
+  "title": "A fee question",
+  "source": "synthetic",
+  "recorded_at": null,
+  "model": null,
+  "steps": [
+    {
+      "t_ms": 0,
+      "type": "message",
+      "label": "Visitor",
+      "payload": {
+        "text": "What is the fee for an outgoing international wire?"
+      }
+    },
+    {
+      "t_ms": 900,
+      "type": "tool_call",
+      "label": "retrieve",
+      "payload": {
+        "top_k": 5
+      }
+    },
+    {
+      "t_ms": 1900,
+      "type": "tool_result",
+      "label": "retrieve",
+      "payload": {
+        "text": "Best match: Fee Schedule §4.2 (score 0.86)."
+      }
+    },
+    {
+      "t_ms": 2800,
+      "type": "tool_call",
+      "label": "answer_from_sources",
+      "payload": {
+        "sources": 1
+      }
+    }
+  ],
+  "outcome": {
+    "summary": "Answered from 1 source"
+  },
+  "request": {
+    "question": "What is the fee for an outgoing international wire?"
+  },
+  "response": {
+    "verdict": "Answered",
+    "answer": "An outgoing international wire costs **$45** per transfer, plus any fees the receiving bank charges.",
+    "sources": [
+      {
+        "title": "Fee Schedule",
+        "section": "§4.2 Wires",
+        "snippet": "Outgoing international wire transfer: $45 per item. Intermediary and beneficiary bank fees may apply."
+      }
+    ],
+    "metrics": [
+      {
+        "label": "retrieval score",
+        "value": 0.86
+      },
+      {
+        "label": "sources used",
+        "value": 1
+      }
+    ]
+  }
+}

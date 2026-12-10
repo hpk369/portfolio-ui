@@ -1,0 +1,50 @@
+{
+  "id": "out-of-scope",
+  "title": "Out of scope",
+  "source": "synthetic",
+  "recorded_at": null,
+  "model": null,
+  "steps": [
+    {
+      "t_ms": 0,
+      "type": "message",
+      "label": "Visitor",
+      "payload": {
+        "text": "What will interest rates be next year?"
+      }
+    },
+    {
+      "t_ms": 900,
+      "type": "tool_call",
+      "label": "retrieve",
+      "payload": {
+        "top_k": 5
+      }
+    },
+    {
+      "t_ms": 1900,
+      "type": "tool_result",
+      "label": "retrieve",
+      "payload": {
+        "text": "No passage above the 0.55 threshold."
+      }
+    }
+  ],
+  "outcome": {
+    "summary": "Declined: nothing in the policies"
+  },
+  "request": {
+    "question": "What will interest rates be next year?"
+  },
+  "response": {
+    "verdict": "Not in the policies",
+    "answer": "I don't know. The bank's policies don't cover interest-rate forecasts, so I won't guess. Treasury or the published rate sheet would be the place to ask.",
+    "sources": [],
+    "metrics": [
+      {
+        "label": "best retrieval score",
+        "value": 0.31
+      }
+    ]
+  }
+}
