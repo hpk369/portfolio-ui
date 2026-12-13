@@ -41,9 +41,9 @@ Pick a project's art in data/projects.json:
     "art": {"hero": "ring", "seed": 2}                    studio, a different metaphor
     "art": {"scene": "trails"}                            a classic scene
 Studio choices: hero (monoliths, portal + variant round/door, sphere, dome, ring, stack +
-variant layers/pages, stairs, screen, pillars, beacon, cube), place (meadow, desert,
+variant layers/pages, stairs, screen, pillars, beacon, cube, arch), place (meadow, desert,
 saltflat, sea, night, fog), light (golden, dusk, dawn, overcast, night), stock (portra,
-ektachrome, faded70s, cinestill, bleach), side (-1, 0, 1), figure (true/false).
+ektachrome, faded70s, cinestill, bleach, mono), side (-1, 0, 1), figure (true/false).
 
 Loop rule: everything that moves must end exactly where it started, so a loop reads
 as endless motion and never as a reset. Shaders keep to it with the helpers in

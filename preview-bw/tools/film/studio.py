@@ -64,6 +64,9 @@ METAPHORS = [
      "cube", None, "One solid block: fast, close and simple."),
     (("ledger", "blockchain", "audit", "tamper", "supply chain"),
      "monoliths", "chain", "A line of standing stones: each one placed after the last, none moved."),
+    (("migration", "migrate", "cutover", "cut-over", "legacy", "replatform", "re-platform", "interoperab",
+      "cross-cloud", "multi-cloud", "bridge"),
+     "arch", None, "A lone arch over still water: the way across from the old system to the new."),
     (("agent", "assistant", "chatbot", "claude", "gpt", "copilot", "llm"),
      "sphere", None, "A mirror that answers back."),
 ]
@@ -71,7 +74,7 @@ METAPHORS = [
 # hero: places that suit it, how much of the frame it fills, symmetric (centred) or not
 # Hero size in metres per unit: big enough that a person beside it looks small.
 SCALE = {"monoliths": 2.3, "portal": 1.7, "sphere": 2.8, "dome": 3.0, "ring": 1.9, "stack": 2.6, "stairs": 1.6,
-         "screen": 2.2, "pillars": 1.7, "beacon": 2.0, "cube": 2.7}
+         "screen": 2.2, "pillars": 1.7, "beacon": 2.0, "cube": 2.7, "arch": 1.6}
 FRONT_LIT = {"portal", "stairs", "cube", "pillars"}      # faces toward the camera; light them from the front
 
 HEROES = {
@@ -86,6 +89,9 @@ HEROES = {
     "pillars": dict(places=["fog", "desert", "saltflat"], fill=0.6, centred=True),
     "beacon": dict(places=["night"], fill=0.66, centred=False),
     "cube": dict(places=["saltflat", "fog", "desert"], fill=0.42, centred=False),
+    # stocks: extra film stocks this hero may use, on top of the light's own
+    "arch": dict(places=["sea", "saltflat", "sea"], fill=0.5, centred=True, stocks=["mono"],   # sea twice: it suits the arch best
+                 lights=["golden", "dusk", "dawn"]),
     "trails": dict(places=["night"], fill=0.5, centred=True),    # drawn by the classic trails scene
 }
 
@@ -124,6 +130,9 @@ STOCKS = {
                       shadows=(-0.01, 0.01, 0.03), highs=(0.02, 0.0, -0.01), halation=1.35, bloom=0.12, grain=0.035),
     "bleach": dict(lift=(0.02, 0.02, 0.022), gain=(1.0, 1.0, 1.0), contrast=0.48, sat=0.55,
                    shadows=(0.0, 0.004, 0.01), highs=(0.01, 0.008, 0.0), halation=0.25, bloom=0.08, grain=0.03),
+    # Black and white, like a fast, contrasty press film: deep blacks, bright whites, coarse grain, a hint of warm paper.
+    "mono": dict(lift=(0.016, 0.015, 0.014), gain=(1.14, 1.14, 1.14), contrast=0.9, sat=0.0,
+                 shadows=(0.0, 0.0, 0.004), highs=(0.012, 0.008, 0.0), halation=0.35, bloom=0.07, grain=0.055),
 }
 
 HERO_LOOK = {
@@ -139,6 +148,7 @@ HERO_LOOK = {
     "pillars": dict(col=[(0.62, 0.56, 0.48), (0.72, 0.7, 0.68)], glow=(1.0, 0.7, 0.4)),
     "beacon": dict(col=[(0.72, 0.7, 0.66), (0.62, 0.2, 0.08)], glow=(1.0, 0.82, 0.55)),
     "cube": dict(col=[(0.05, 0.05, 0.055), (0.62, 0.2, 0.06), (0.7, 0.68, 0.64)], glow=(1.0, 0.7, 0.4)),
+    "arch": dict(col=[(0.6, 0.58, 0.55), (0.56, 0.49, 0.41), (0.3, 0.29, 0.28)], glow=(1.0, 0.7, 0.4)),
 }
 METALS = [(0.75, 0.5, 0.28), (0.62, 0.62, 0.64), (0.3, 0.3, 0.32)]    # bronze, steel, dark steel
 
@@ -198,7 +208,7 @@ def direct(topic: str, seed: int = 1, **override) -> Shot:
     lights = [l for l in PLACES[place]["lights"] if l in info.get("lights", PLACES[place]["lights"])] or PLACES[place]["lights"]
     light = rng.choice(lights)
     light = override.get("light") or light
-    stock = rng.choice(LIGHTS[light]["stocks"])
+    stock = rng.choice(LIGHTS[light]["stocks"] + info.get("stocks", []))
     stock = override.get("stock") or stock
     side = rng.choice([-1, 1])
     side = 0 if info["centred"] else side
@@ -231,7 +241,7 @@ def hero_width(shot: Shot) -> float:
     if shot.hero == "monoliths":
         return len(shot.data) * 1.4 + 0.8
     return {"portal": 11.2, "stairs": 10.0, "screen": 6.8, "ring": 6.6, "pillars": 5.6, "dome": 5.2,
-            "sphere": 3.6, "stack": 3.4, "beacon": 1.2, "cube": 5.0}.get(shot.hero, 4.0)
+            "sphere": 3.6, "stack": 3.4, "beacon": 1.2, "cube": 5.0, "arch": 19.0}.get(shot.hero, 4.0)
 
 
 def hero_bounds(shot: Shot):
@@ -251,6 +261,7 @@ def hero_bounds(shot: Shot):
         "pillars": (6.5, (0.0, 3.2, 9.6), 12.0),
         "beacon": (9.1, (0.0, 4.6, 0.0), 4.9),
         "cube": (4.3, (0.0, 2.3, 0.0), 3.6),
+        "arch": (3.7, (0.0, 1.85, 0.0), 6.9),
     }[h]
 
 
@@ -288,6 +299,9 @@ def compose(shot: Shot) -> dict:
             fig = (hx - shot.side * 2.6 * s, 0.0, dist - 6.0 * s)
         elif shot.hero == "ring":
             fig = (hx + 1.0 * s, 0.0, dist - 2.2 * s)
+        elif shot.hero == "arch":                              # halfway across, on the deck
+            fig = (hx + 1.9 * s, 3.47 * s, dist - 0.3 * s)
+            yaw = 1.35
         else:
             half = hero_width(shot) * 0.5
             fig = (hx - (shot.side or 1) * (half + 0.9) * s, 0.0, dist + 0.6 * s)
@@ -505,7 +519,8 @@ def finish(shot: Shot, frames: list[tuple[np.ndarray, np.ndarray]], grain: bool 
         fr = Image.fromarray(np.clip(x * 255, 0, 255).astype(np.uint8), "RGB")
         def zoom(ch, k):
             return np.asarray(fr.getchannel(ch).transform((W, H), Image.AFFINE, (1 / k, 0, W / 2 * (1 - 1 / k), 0, 1 / k, H / 2 * (1 - 1 / k)), Image.BILINEAR), np.float32) / 255
-        x = np.stack([zoom(0, 1.003), zoom(1, 1.0015), x[..., 2]], -1)
+        if st["sat"] > 0:                                      # black and white has no colour to fringe
+            x = np.stack([zoom(0, 1.003), zoom(1, 1.0015), x[..., 2]], -1)
         x = x * vignette[..., None]
         if grain:
             x = x + g[..., None] * (0.55 + 0.45 * x)
@@ -523,7 +538,7 @@ HERO_ALT = {
     "sphere": "A giant mirror ball", "dome": "A glass dome over a small machine", "ring": "A giant ring standing upright",
     "stack": "Slabs floating in a stack, one of them glowing", "stairs": "Steps leading up to a lit door",
     "screen": "A giant glowing screen", "pillars": "A long colonnade", "beacon": "A beacon tower sweeping its light",
-    "cube": "A giant stone cube",
+    "cube": "A giant stone cube", "arch": "A lone concrete arch bridge",
 }
 PLACE_ALT = {"meadow": "in a meadow", "desert": "in the desert", "saltflat": "on a wet salt flat", "sea": "in a calm sea",
              "night": "in the desert", "fog": "in fog"}
@@ -538,7 +553,10 @@ def describe(shot: Shot) -> str:
     if shot.hero == "stack" and shot.variant == "pages":
         what = "Pages floating in a stack, one of them lit"
     who = ", with a person standing nearby for scale" if shot.figure else ""
-    return f"{what} {PLACE_ALT.get(shot.place, '')} {LIGHT_ALT.get(shot.light, '')}{who}.".replace("  ", " ")
+    if shot.figure and shot.hero == "arch":
+        who = ", with a person crossing it"
+    tone = ", in black and white" if shot.stock == "mono" else ""
+    return f"{what} {PLACE_ALT.get(shot.place, '')} {LIGHT_ALT.get(shot.light, '')}{tone}{who}.".replace("  ", " ")
 
 
 # ------------------------------------------------------------------ keeping it fresh

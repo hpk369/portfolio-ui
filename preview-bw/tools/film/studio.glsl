@@ -121,6 +121,20 @@ vec2 heroMap(vec3 p, bool withGlass) {
     vec3 c = q - vec3(0.0, 2.3 * S, 0.0);
     c.xz = rot(0.62) * c.xz;
     d = sdRoundBox(c, vec3(2.0 * S), 0.05 * S);
+#elif defined(HERO_ARCH)
+    // One span of a concrete bridge standing alone in the water: a deck on a shallow
+    // elliptical arch, with heavy abutments and a shadow gap under the deck slab.
+    float batter = 0.04 * (3.1 * S - q.y);                                // abutments lean in a little as they rise
+    float body = sdBox(q - vec3(0.0, 1.55 * S, 0.0), vec3(6.3 * S + batter, 1.55 * S, 0.8 * S));
+    vec2 er = vec2(5.0, 2.65) * S;                                        // the arch's half-span and rise
+    float k0 = length(q.xy / er), k1 = length(q.xy / (er * er));
+    float open = k0 * (k0 - 1.0) / max(k1, 1e-5);                         // ellipse distance (close enough)
+    d = max(body, -open);
+    float deck = sdBox(q - vec3(0.0, 3.3 * S, 0.0), vec3(6.6 * S, 0.17 * S, 0.95 * S));   // the slab overhangs a little
+    float gap = sdBox(q - vec3(0.0, 3.1 * S, 0.0), vec3(6.9 * S, 0.03 * S, 1.1 * S));
+    d = min(max(d, -gap), deck);
+    float rail = sdBox(vec3(q.x, q.y - 3.55 * S, abs(q.z) - 0.9 * S), vec3(6.6 * S, 0.08 * S, 0.03 * S));
+    d = min(d, rail);
 #endif
 #if FIGURE
     float f = sdPerson(p - FIG_POS);
@@ -344,6 +358,13 @@ vec3 shadeHero(vec3 p, vec3 rd, float m) {
     float tex = fbm(p.xy * 0.9 / S + p.z * 0.7 / S) * 0.55 + fbm(p.xy * 7.0 / S + p.z * 3.0 / S) * 0.3 + fbm(p.xz * 18.0 / S) * 0.15;
     float stain = smoothstep(0.45, 0.8, fbm(vec2(p.x * 0.6 / S, p.y * 2.5 / S) + 11.0));
     vec3 alb = HERO_COL * (0.7 + 0.5 * tex) * (1.0 - 0.25 * stain) * (0.75 + 0.25 * sat(p.y / (2.5 * S)));
+#if defined(HERO_ARCH)
+    // Board-formed concrete: faint horizontal plank marks, each plank a slightly different tone,
+    // and a darker tide line where the water has stained the base.
+    float plank = p.y / (0.16 * S);
+    alb *= 0.93 + 0.1 * hash12(vec2(floor(plank), 3.0)) - 0.07 * smoothstep(0.42, 0.5, abs(fract(plank) - 0.5));
+    alb *= 1.0 - 0.3 * smoothstep(0.9 * S, 0.15 * S, p.y + 0.25 * S * fbm(p.xz * 0.8 / S));
+#endif
     if (CLOUDS > 0.0) sh *= 0.55 + 0.45 * smoothstep(0.35, 0.65, driftFbm(p.xz * 0.025 + SUN.xz / max(SUN.y, 0.05) * p.y * 0.025, vec2(0.6, 0.0)));
     float wrap = sat((dot(n, SUN) + 0.25) / 1.25);
     vec3 col = alb * (SUN_COL * mix(dif, wrap, 0.3) * sh + amb * ao) + alb * glow;
@@ -353,6 +374,12 @@ vec3 shadeHero(vec3 p, vec3 rd, float m) {
 
 vec3 shadeGround(vec3 p, vec3 rd, float t) {
     vec3 n = groundNormal(p.xz);
+#if defined(ENV_SEA)
+    // Far off, the swell is finer than a pixel and breaks into stripes; let it settle into a calm
+    // sheet toward the horizon, the way distant water reads in a photograph.
+    float footprint = t * t / (max(CAM_POS.y, 0.5) * ZOOM * uRes.y);     // metres of water one pixel covers
+    n = normalize(mix(n, vec3(0.0, 1.0, 0.0), smoothstep(0.5, 3.0, footprint)));
+#endif
     float sh = softShadow(p + vec3(0.0, 0.01, 0.0), SUN);
     if (CLOUDS > 0.0) sh *= 0.55 + 0.45 * smoothstep(0.35, 0.65, driftFbm(p.xz * 0.025, vec2(0.6, 0.0)));
     float near = heroMap(p, false).x;
